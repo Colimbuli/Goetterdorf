@@ -1,0 +1,6 @@
+const S=require('../aus/sim_all.js'),A=require('assert');const J=+process.argv[2]||160,N=+process.argv[3]||4;
+for(let s=1;s<=N;s++){const w=S.neueWelt(s*777);let last=0,mt=0,ge={},mn=999,mx=0,t0=Date.now();for(let y=0;y<J;y++){for(let i=0;i<S.TPY;i++){const vor=w.erf.length;S.tick(w);}
+  mn=Math.min(mn,w.npc.length);mx=Math.max(mx,w.npc.length);if(y>3)mt=Math.max(mt,w.npc.filter(n=>n.job==='tueftler').length);for(const n of w.npc)if(n.idee&&n.idee.e){const e=w.ideen.find(e=>e.id===n.idee.e);if(e&&n.act&&n.act.k==='tuefteln')A(n.job)}}
+ const b={},j={};for(const e of w.erf)if(e.erst){ge[e.gen]=(ge[e.gen]||0)+1;b[e.b]=(b[e.b]||0)+1;j[e.j]=(j[e.j]||0)+1}
+ for(const c of w.chron)if(/^Erfindung! /.test(c.txt)&&!/, .*, entwickelt/.test(c.txt)&&!S.ZIELE.x)c.g=1;
+ console.log(s,`pop ${mn}-${mx} jetzt${w.npc.length} erf${w.stat.erf} blitz${w.stat.blitz||0} grund${w.tech.map(t=>t.erst?(t.erst/S.TPY|0):'-').join('/')} maxTüftler ${mt} ${(Date.now()-t0)/J|0}ms`,JSON.stringify(ge),JSON.stringify(b));console.log('  ',JSON.stringify(j),w.erf.slice(-5).map(e=>S.JOBS[e.j]+': '+e.n).join('; '));console.log('  jobs',JSON.stringify(w.npc.reduce((o,n)=>(o[n.job]=(o[n.job]||0)+1,o),{})),Object.entries(w.lager).map(([k,v])=>k+(v|0)).join(' '))}

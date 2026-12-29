@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Götterdorf</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="Götterdorf ist ein Sandbox-Götterspiel im Stil alter Handheld-Rollenspiele: ein wachsendes Pixeldorf in einem Tal mit Wald, Steinbruch, Erzberg und Weiden. Bis zu 120 Bewohner entscheiden selbst, bauen, erfinden, stehlen und stimmen über Gesetze ab. Man liest ihre Gedanken und greift mit Regen, Segen, Einfall, Traum oder Seuche ein. Im Schöpfermodus lassen sich Personen, Gebäude und Gesetze ändern, eigene Ziele zeigen sichtbare Folgen. Dorfsimulation, god game, village simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--shell:#cbc8bf;--hell:#f1efe8;--ink:#20244f;--rot:#9c1c56;--rand:#4c4e60;--matt:#5b5e7c;--linie:#b1aea4;--pix:"Pixelify Sans","Courier New",monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--shell);color:var(--ink);font:16px/1.45 Overpass,system-ui,sans-serif;overflow:hidden}
+button{font:500 16px var(--pix);color:var(--ink);background:none;border:0;padding:0 10px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rot);outline-offset:1px}
+h1,h2,h3{font-family:var(--pix);line-height:1.1;margin:0}p{margin:0}
+#app{height:100dvh;display:grid;grid-template:"k" auto "s" minmax(200px,42dvh) "m" auto "t" auto "p" minmax(0,1fr)/minmax(0,1fr)}
+@media(min-width:760px){#app{grid-template:"k k" auto "s t" auto "s p" minmax(0,1fr) "m p" auto/minmax(0,1fr) 380px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<style>
+#kopf{grid-area:k;display:flex;align-items:center;gap:10px;padding:4px 12px;flex-wrap:wrap}
+#kopf h1{display:none}@media(max-width:559px){#kopf{gap:4px;padding:6px 10px}#tempo{flex:1 0 100%!important}#datum{flex:1 1 0!important}#tempo button{flex:1}}#datum{font:500 17px/1.15 var(--pix);flex:1}
+#tempo{display:flex;background:var(--rand);border-radius:8px;overflow:hidden}
+#tempo button{color:#e4e2ee;padding:0 9px;font-size:15px}#tempo button[aria-pressed=true]{background:var(--rot);color:#fff}
+@media(min-width:560px){#kopf h1{display:block;font-size:30px}}
+</style>
+<header id="kopf"><h1>Götterdorf</h1><div id="datum" aria-live="off"></div><button id="standknopf" class="knopf">Spielstände</button>
+<div id="tempo" role="group" aria-label="Tempo"><button data-v="0">Pause</button><button data-v="4.5">Schritt</button><button data-v="57.6">Normal</button><button data-v="576">Raffer</button></div></header>
+<style>
+#schirm{grid-area:s;position:relative;background:var(--rand);padding:8px 10px 12px;border-radius:0 0 26px 0}
+#bild{width:100%;height:100%;display:block;touch-action:none;cursor:pointer;background:#9bbc7f}
+#zoom{position:absolute;right:16px;top:14px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;background:#f1efe8e6;border:2px solid var(--ink);border-radius:6px;font-size:22px;padding:0;line-height:1}
+#box{position:absolute;left:18px;right:18px;bottom:20px;max-width:640px;margin:auto;background:#fbfaf4;border:3px solid var(--ink);border-radius:8px;box-shadow:0 0 0 3px #fbfaf4,0 0 0 5px var(--ink);padding:9px 12px;font:500 17px/1.25 var(--pix);cursor:pointer}
+#box[hidden]{display:none}#box div{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}#box div button{border:2px solid var(--ink);border-radius:6px;font-size:14px;line-height:1.1;padding:4px 6px}
+#box div button:hover{background:var(--ink);color:#fff}
+</style>
+<section id="schirm" aria-label="Dorfkarte"><canvas id="bild" tabindex="0" aria-label="Karte des Dorfes. Tippe auf Menschen oder Gebäude."></canvas>
+<div id="zoom"><button id="zp" aria-label="Näher heran">+</button><button id="zm" aria-label="Weiter weg">−</button></div><div id="box" role="status" hidden></div></section>
+<style>
+#macht{grid-area:m;padding:8px 10px 6px}
+#glaube{display:flex;align-items:center;gap:8px;font:500 15px var(--pix)}#glaube i{flex:1;height:10px;background:#a7a49a;border-radius:5px;overflow:hidden}#glaube b{display:block;height:100%;background:var(--rot);width:0}
+#kraefte{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+#kraefte button{background:var(--rot);color:#fff;border-radius:22px;padding:3px 2px;line-height:1.05;font-size:15px;box-shadow:0 3px 0 #5f0f34}
+#kraefte button small{display:block;font:600 13px Overpass,system-ui,sans-serif}#kraefte button:active{transform:translateY(2px);box-shadow:0 1px 0 #5f0f34}
+#kraefte button.arm{background:var(--ink);box-shadow:0 3px 0 #0b0d28}#kraefte button.zu{background:#7d7a83;box-shadow:0 3px 0 #55535b}
+</style>
+<section id="macht" aria-label="Göttliche Kräfte"><div id="glaube"><span>Glaube</span><i><b></b></i><span id="gz"></span></div><div id="kraefte"></div></section>
+<style>
+#tabs{grid-area:t;display:flex;overflow-x:auto;scrollbar-width:none;background:var(--ink)}#tabs button{flex:1 1 auto;color:#cfd0e6;padding:0 3px;font-size:15px}@media(max-width:400px){#tabs button{font-size:14px!important}}#tabs button[aria-selected=true]{background:var(--hell);color:var(--ink)}
+#blatt{grid-area:p;background:var(--hell);overflow-y:auto;padding:12px 14px 28px;overscroll-behavior:contain}
+#blatt h2{font-size:24px}#blatt h3{font-size:18px;margin:16px 0 5px}
+.wer{display:flex;gap:12px;align-items:center}.wer canvas{width:56px;height:56px;image-rendering:pixelated;background:#fff;border:2px solid var(--ink);border-radius:6px;flex:none}
+.tun{background:var(--ink);color:#fff;border-radius:8px;padding:9px 12px;margin-top:10px}.tun b{font:700 18px var(--pix);display:block}
+.z{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:15px;line-height:1.5}.z i{height:9px;background:#d3d0c6;display:block}.z i b{display:block;height:100%;background:var(--ink)}.z.rot i b{background:var(--rot)}.z span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.z.erst{font-weight:700}.leise{color:var(--matt);font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button,.knopf{border:2px solid var(--ink);border-radius:7px;font:600 15px Overpass,system-ui,sans-serif;padding:0 10px}
+.chips button small{font-weight:400;font-size:13px}.knopf:hover,.chips button:hover{background:var(--ink);color:#fff}
+.zeile{padding:6px 0;border-bottom:1px solid var(--linie);line-height:1.35}.zeile time{font:500 14px var(--pix);color:var(--matt);display:block}.zeile.w3{font-weight:700}
+.gen{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.6em;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--linie);font-size:15px}.gen svg{width:100%;height:36px;display:block;overflow:visible}.gen span:last-child{text-align:right;line-height:1.2}
+#blatt .fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.fl button{flex:none}.fl button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.lk input{grid-column:1/-1}.lk input,.lk select{font:16px Overpass,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:7px;min-height:44px;padding:0 9px;width:100%}
+#lliste{margin-top:10px}.lz{display:flex;align-items:center;border-bottom:1px solid var(--linie)}.lz>button[data-id]{flex:1;display:flex;gap:10px;align-items:center;text-align:left;padding:5px 0;font:15px/1.3 Overpass,system-ui,sans-serif}.lz small{display:block;font-size:14px;color:var(--matt)}
+.lz img,.favs img{image-rendering:pixelated;flex:none;background:#fff;border:2px solid var(--ink);border-radius:6px}.stern{width:44px;flex:none;padding:0;font:24px/1 system-ui,sans-serif;color:var(--rot)}
+.favs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 10px;padding-bottom:4px}.favs button{flex:none;width:60px;padding:0;display:grid;justify-items:center;gap:2px}.favs small{font:13px/1.2 Overpass,system-ui,sans-serif;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.favs button[aria-pressed=true] img{border-color:var(--rot);box-shadow:0 0 0 2px var(--rot)}.favs button[aria-pressed=true] small{font-weight:700}
+.wk{margin-left:auto;flex:none!important;display:flex;align-items:center}
+.paar{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.paar label,.ein label{font-size:14px;color:var(--matt);display:grid;gap:2px}.ein{display:grid!important}
+label.sch{display:flex;gap:10px;align-items:center;min-height:44px}label.sch input{width:22px;height:22px;accent-color:var(--rot)}
+</style>
+<nav id="tabs" role="tablist"><button role="tab" data-t="person">Person</button><button role="tab" data-t="leute">Leute</button><button role="tab" data-t="dorf">Dorf</button><button role="tab" data-t="wissen">Wissen</button><button role="tab" data-t="recht">Recht</button><button role="tab" data-t="geschichte">Geschichte</button></nav>
+<section id="blatt" role="tabpanel" tabindex="0"></section>
+<style>
+#fenster{position:fixed;inset:0;background:#14162fb0;display:flex;justify-content:center;z-index:5}#fenster[hidden]{display:none}
+#fenster>div{background:var(--hell);width:100%;max-width:620px;height:100%;display:flex;flex-direction:column}
+#fkopf{background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px}#fkopf h2{flex:1;font-size:22px}#fkopf button{color:#fff}
+#finhalt{flex:1;overflow-y:auto;padding:6px 14px 24px;overscroll-behavior:contain}#finhalt h3{font-size:19px;margin:20px 0 6px}
+#ffuss{display:flex;gap:8px;padding:10px 14px;border-top:2px solid var(--ink)}#ffuss:empty{display:none}#ffuss button{flex:1}
+.voll{background:var(--rot)!important;color:#fff!important;border-color:var(--rot)!important}
+.f{display:grid;grid-template-columns:7.2em minmax(0,1fr) 2.8em;gap:8px;align-items:center;min-height:44px}.f.breit{grid-template-columns:7.2em minmax(0,1fr)}.f output{text-align:right;font-variant-numeric:tabular-nums}
+.f input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--rot)}
+#fenster input:not([type=range]):not([type=checkbox]):not([type=file]),#fenster select{font:16px Overpass,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:7px;min-height:44px;padding:0 9px;width:100%}
+.zz{border:2px solid var(--linie);border-radius:8px;padding:8px;margin-bottom:8px;display:grid;gap:6px}.zz>div{display:flex;gap:6px;align-items:center}.zz .knopf{min-width:44px;padding:0 6px}.zz .knopf:disabled{opacity:.35}
+.teil{padding:3px 0 3px 12px;font-size:15px}.teil.ok{color:var(--matt)}.z.zwei{grid-template-columns:minmax(0,1fr) 2.6em}.z.zwei span:first-child{grid-column:1/-1}
+.zz textarea{font:16px/1.4 Overpass,system-ui,sans-serif;width:100%;border:2px solid var(--ink);border-radius:7px;padding:8px;color:var(--ink);background:#fff;resize:vertical}.tz{border-top:1px solid var(--linie);padding-top:8px;display:grid!important;gap:6px;grid-template-columns:minmax(0,1fr)}.tz>div{display:flex;gap:6px;align-items:center}
+.urteil{background:var(--ink);color:#fff;border-radius:7px;padding:8px 10px}
+.wort{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;margin:14px 0}.wort canvas{width:44px;height:44px;image-rendering:pixelated;background:#fff;border:2px solid var(--ink);border-radius:6px}.wort.r{grid-template-columns:minmax(0,1fr) 44px}.wort.r canvas{order:2}.wort p{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 11px;font-size:17px}.wort.r p{background:#fbe9f1}
+.platz{padding:10px 0;border-bottom:1px solid var(--linie)}.platz .chips{margin-top:6px}.warn{color:var(--rot);font-weight:700}
+</style>
+<div id="fenster" hidden role="dialog" aria-modal="true" aria-labelledby="ftitel"><div><div id="fkopf"><h2 id="ftitel"></h2><button id="fzu">Schließen</button></div><div id="finhalt"></div><div id="ffuss"></div></div></div>
+</div>
+<script>

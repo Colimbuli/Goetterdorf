@@ -1,0 +1,14 @@
+<script>
+(function(){
+var s=document.createElement('script');
+s.src='https://colimbuli.github.io/Goetterdorf/goetterdorf.js?t='+Math.floor(Date.now()/60000);
+s.charset='utf-8';
+s.onerror=function(){
+var p=document.createElement('p');
+p.style.cssText='font:18px sans-serif;padding:20px;background:#fff;color:#900';
+p.textContent='Götterdorf konnte nicht von GitHub geladen werden. Besteht eine Internetverbindung, und ist GitHub Pages im Repo eingeschaltet?';
+document.body.appendChild(p);
+};
+document.head.appendChild(s);
+})();
+</script>

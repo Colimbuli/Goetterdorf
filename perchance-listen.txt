@@ -1,0 +1,1 @@
+ai = {import:ai-text-plugin}

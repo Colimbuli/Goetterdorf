@@ -1,0 +1,38 @@
+# Götterdorf
+
+Sandbox-Götterspiel im Stil alter Handheld-Rollenspiele. Jeder Bewohner entscheidet selbst, das Dorf baut, erfindet und gibt sich Gesetze.
+
+## Auf Perchance spielen
+
+1. In diesem Repo unter Settings > Pages den Branch `main` und den Ordner `/ (root)` wählen.
+2. In Perchance den Inhalt von `perchance-listen.txt` in die Listen und den von `perchance-html.txt` in den HTML-Teil einfügen.
+
+Danach lädt Perchance das Spiel bei jedem Öffnen aus `goetterdorf.js`. Nach einer Änderung genügt es, die Seite neu zu laden, sobald GitHub Pages fertig ist.
+
+`index.html` startet dasselbe Spiel direkt über GitHub Pages, dort ohne KI.
+
+## Aufbau
+
+| Datei | Inhalt |
+|---|---|
+| `quellen/karte.js` | Karte, Wege, Grundstücke |
+| `quellen/welt.js` | Gebäude, Bauen, Rohstoffe, Natur |
+| `quellen/erf.js` | Erfindungen aus Berufen, Vergehen |
+| `quellen/recht.js` | Gesetze, Rat, Steuern |
+| `quellen/sim.js` | Bewohner, Bedürfnisse, Entscheidungen, Spielstände |
+| `quellen/ziele.js` | Frei erfundene Lebensziele und neue Berufe |
+| `quellen/ki.js` | Anfragen an die KI und Anbieter |
+| `quellen/wesen.js` | Bilder für Wesen und Bauwerke |
+| `quellen/ui.js` | Zeichnen, Bedienung, Seiten, Editor |
+| `quellen/kopf.html` | HTML-Gerüst und Gestaltung |
+| `homedroid/` | Server und Anleitung für die Homedroid-Fassung |
+
+## Bauen und prüfen
+
+```
+python3 bau.py
+node tests/langzeit.js 200 4
+node tests/ziele.js
+```
+
+`goetterdorf.js` wird von `bau.py` erzeugt. Änderungen gehören nach `quellen/`. Schlüssel und Spielstände liegen nur im Browser, nie in diesem Repo.

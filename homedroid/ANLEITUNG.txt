@@ -1,0 +1,20 @@
+GÖTTERDORF AUF HOMEDROID
+
+1. KI: In Homedroid unter AI ein Modell laden und starten (Empfehlung: Gemma 4 E2B). Schlüssel kopieren.
+2. Dashboard > Deployments > New deployment
+   Quelle: Upload an archive | Name: goetterdorf | Port: 3100 | Runtime: Node.js | Rest leer
+   Create, dann Upload the project und dieses Archiv auswählen.
+3. Im Browser öffnen:
+   am selben Handy   http://127.0.0.1:3100
+   vom PC im WLAN    http://<IP-des-Handys>:3100
+4. Im Spiel: Dorf > KI > Schlüssel eintragen > Verbindung testen.
+
+Der www-Ordner reicht nicht: Homedroid lehnt KI-Anfragen direkt aus Webseiten ab.
+Die Datei server.js in diesem Paket reicht sie deshalb weiter.
+
+Bequemer, aber offener: Unter Environment variables KI_SCHLUESSEL=... eintragen.
+Dann kann jedes Gerät in deinem Netz, das die Seite erreicht, die KI nutzen.
+Port 3100 nicht ins Internet freigeben.
+
+AKTUALISIEREN
+Dashboard > Deployments > goetterdorf > Upload: das neue Archiv hochladen. Schlüssel und Dorf bleiben im Browser erhalten.
