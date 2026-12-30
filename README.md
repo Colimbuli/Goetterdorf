@@ -22,6 +22,7 @@ Danach lädt Perchance das Spiel bei jedem Öffnen aus `goetterdorf.js`. Nach ei
 | `quellen/sim.js` | Bewohner, Bedürfnisse, Entscheidungen, Spielstände |
 | `quellen/ziele.js` | Frei erfundene Lebensziele und neue Berufe |
 | `quellen/ki.js` | Anfragen an die KI und Anbieter |
+| `quellen/farben.js` | Farben je Material, Jahreszeit und Nacht, klassische Ansicht |
 | `quellen/wesen.js` | Bilder für Wesen und Bauwerke |
 | `quellen/ui.js` | Zeichnen, Bedienung, Seiten, Editor |
 | `quellen/kopf.html` | HTML-Gerüst und Gestaltung |

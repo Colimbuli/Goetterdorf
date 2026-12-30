@@ -82,7 +82,12 @@ function neu(w,o){
   need:{satt:.7,wach:.8,kontakt:.6,freude:.6,sinn:.6},hp:1,krank:0,schwer:1,immun:0,job:null,skill:{},know:0,taler:o.taler||0,home:o.home??0,partner:null,kinder:[],eltern:o.eltern||[],elternN:o.elternN||'',gen:o.gen||1,
   rel:{},mem:[],ziele:[],erf:0,idee:null,insp:0,segen:0,glaube:klemm(.25+g.fromm*.5),act:null,opt:[],x:0,y:0,px:0,py:0,dir:0,innen:true,geburt:-999};
  const s=SPOTS[n.home>=0?n.home:0];n.x=n.px=s.x;n.y=n.py=s.y;
- w.npc.push(n);w.idx[n.id]=n;return n}
+ farbLook(n.id,n.look,...(n.eltern||[]).map(i=>w.idx[i]));w.npc.push(n);w.idx[n.id]=n;return n}
+// Farben fuer das bunte Bild. Haut und Haar kommen von den Eltern, Kleidung sucht sich jeder selbst aus.
+function farbLook(id,look,a,b){const h=k=>{const v=Math.sin(id*127.1+k*311.7)*43758.5;return v-Math.floor(v)},gut=(v,n)=>Number.isInteger(v)&&v>=0&&v<n,A=a&&a.look,B=b&&b.look;
+ if(!gut(look.sc,5))look.sc=A&&B?klemm(Math.round((A.sc+B.sc)/2+(A.sc===B.sc?(h(1)<.08?h(2)<.5?-1:1:0):h(1)-.5)),0,4):look.skin?2+(h(1)*3|0):h(1)*2|0;
+ if(!gut(look.hc,6))look.hc=A&&B&&h(3)>.06?(h(4)<.5?A:B).hc:look.hair===1?(h(3)<.7?3:5):look.hair===2?[1,2,4][h(3)*3|0]:h(3)<.6?0:1;
+ if(!gut(look.kc,10))look.kc=h(5)*10|0;return look}
 function erbe(w,a,b){const g={};for(const k of GENE){g[k]=klemm((R(w)<.5?a:b).gene[k]*.65+(a.gene[k]+b.gene[k])/2*.35+gauss(w)*.13+(R(w)<.04?gauss(w)*.4:0),.02,.98)}
  const p=k=>R(w)<.05?(k==='skin'?R(w)*2|0:1+(R(w)*(k==='hair'?3:2)|0)):(R(w)<.5?a:b).look[k];return{gene:g,look:{hair:p('hair'),skin:p('skin'),shirt:p('shirt')}}}
 function neuesZiel(w,n){if(n.ziele.length)return;const g=n.gene,k={familie:alter(w,n)<18||n.partner&&n.kinder.length?0:.75,reich:n.taler>=100?0:g.fleiss*.9,meister:n.job&&(n.skill[n.job]||0)<.9?.3+g.fleiss*.5:0,erfinder:g.neugier*g.klug*1.9,beliebt:freunde(n)>=5?0:g.gesellig*.9,fromm:n.glaube>.9?0:g.fromm*.8};
@@ -365,6 +370,7 @@ function ladeWelt(d){const vorher=kartenWelt;try{if(!d||![1,2,3].includes(d.v)||
   if(!RECHT[d.recht&&d.recht.st]||!Array.isArray(d.gedenk)||!Array.isArray(d.berufe)||d.berufe.some(b=>!/^x\d+$/.test(b.id)||!ERTRAG[b.e]||!STELLE[b.o]))return null;
   d.ideen=d.ideen.filter(e=>e.j&&e.j!=='gewerbe'&&Number.isFinite(e.fo)&&(FESTB.includes(e.j)||d.berufe.some(b=>b.id===e.j)));for(const e of d.erf)if(e.j&&!/^\w+$/.test(e.j))delete e.j;
   for(const n of d.npc)if(n.job&&!FESTB.includes(n.job)&&!d.berufe.some(b=>b.id===n.job)||n.job==='gewerbe'&&(!d.gewerbe||alter(d,n)<ERW))n.job=null;
+  {const m=new Map(d.npc.map(n=>[n.id,n]));for(const n of[...d.npc].sort((a,b)=>a.id-b.id))farbLook(n.id,n.look,...(n.eltern||[]).map(i=>m.get(i)))}
   const alt=fx;fx=()=>{};try{const p=reindex(JSON.parse(JSON.stringify(d)));for(let i=0;i<TPD;i++)tick(p);if(!p.npc.every(n=>Number.isFinite(n.x)&&Number.isFinite(n.hp)))return null;for(const n of p.npc)for(const z of n.ziele)zielText(p,n,z)}finally{fx=alt}
   return reindex(d)}catch(e){if(typeof process!=='undefined')console.log(e);return null}finally{if(vorher)nutzeKarte(vorher)}}
 
@@ -389,7 +395,7 @@ function forme(w,n,e){const was=[];
  const name=sauber(String(e.name||'')).replace(/\s+/g,' ').trim().slice(0,24);
  if(name&&name!==n.name){for(const i of n.kinder){const c=N(w,i);if(c&&c.elternN)c.elternN=c.elternN.split(' und ').map(x=>x===n.name?name:x).join(' und ')}chronik(w,`Schöpfung: ${n.name} heißt nun ${name}.`,2);n.name=name}
  const[mi,ma]=alterGrenzen(w,n),al=klemm(Math.round(+e.alter)||0,mi,ma);if(al!==Math.floor(alter(w,n))){n.born=w.t-al*TPY-10;was.push('Alter')}
- if(['hair','skin','shirt'].some(k=>e.look[k]!==n.look[k])){n.look={...e.look};was.push('Aussehen')}
+ if(['hair','skin','shirt','hc','sc','kc'].some(k=>e.look[k]!==n.look[k])){n.look={...e.look};was.push('Aussehen')}
  const jung=alter(w,n)<16,job=jung||e.job==='gewerbe'&&(!w.gewerbe||alter(w,n)<ERW)?null:e.job||null,fest=!jung&&e.fest?1:0;
  if(job!==n.job){if(job==='meister')for(const m of w.npc)if(m.job==='meister'){m.job=null;m.fest=0}n.job=job;was.push('Beruf')}n.fest=fest;
  if(n.job&&Math.abs(e.koennen-(n.skill[n.job]||0))>.006){n.skill[n.job]=klemm(e.koennen);if(!was.includes('Beruf'))was.push('Können')}
