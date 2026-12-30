@@ -59,7 +59,7 @@ function vergnuege(w,n,A){const S=SPOTS[A.s],o=freizeitOrte(w).find(o=>A.x?o.x==
 const MOEBEL=[];{const mx=92,my=80,ok=(x,y)=>'gob'.includes(boden[I(x,y)])&&!SPOTS.some(s=>s.x===x&&s.y===y);
  for(const y of ZW)for(const x of SW)if(ok(x-1,y-1))MOEBEL.push({m:'weiser',x:x-1,y:y-1});
  for(const y of ZW)for(let x=4;x<W-4;x++)if(x%7===3&&boden[I(x,y)]==='w'){const o=(x/7|0)%2?y-1:y+2;if(ok(x,o)&&!MOEBEL.some(m=>Math.abs(m.x-x)<3&&Math.abs(m.y-o)<3))MOEBEL.push({m:(x/7|0)%3===1?'bank':'lampe',x,y:o})}
- for(const x of SW)for(let y=8;y<MEER-6;y++)if(y%8===2&&boden[I(x,y)]==='w'){const o=(y/8|0)%2?x-1:x+2;if(ok(o,y)&&!MOEBEL.some(m=>Math.abs(m.x-o)<3&&Math.abs(m.y-y)<3))MOEBEL.push({m:(y/8|0)%4===1?'bank':'lampe',x:o,y})}
+ for(const x of SW)for(let y=8;y<MEER-6;y++)if(y%8===2&&Math.abs(y-GLEIS)>3&&boden[I(x,y)]==='w'){const o=(y/8|0)%2?x-1:x+2;if(ok(o,y)&&!MOEBEL.some(m=>Math.abs(m.x-o)<3&&Math.abs(m.y-y)<3))MOEBEL.push({m:(y/8|0)%4===1?'bank':'lampe',x:o,y})}
  for(const m of MOEBEL){m.d=Math.abs(m.x-mx)+Math.abs(m.y-my);m.g=gebietVon(m.x,m.y)}MOEBEL.sort((a,b)=>a.d-b.d);const z={};for(const m of MOEBEL)m.r=z[m.m]=(z[m.m]||0)+1}
 // Wegweiser gibt es von Anfang an, Baenke ab Jahr 10, Laternen ab der Dampfzeit. Jedes Jahr kommen ein paar dazu, von der Mitte aus.
 const LAMPJAHR=ZEITALTER[3][1],moebelDa=(w,m)=>w.offen[m.g]&&m.r<=(m.m==='weiser'?999:m.m==='bank'?(w.t/TPY-10)*2:(w.t/TPY-LAMPJAHR)*4+3*(w.t>=LAMPJAHR*TPY));

@@ -16,12 +16,12 @@ def schreib(f, t):
 
 ANKER = '\nif(typeof module'
 kopf = q('kopf.html')
-sim = q('karte.js') + q('welt.js') + q('erf.js') + q('recht.js') + q('sim.js').replace(ANKER, '\n' + q('ziele.js') + q('markt.js') + q('formen.js') + ANKER, 1)
+sim = q('karte.js') + q('welt.js') + q('erf.js') + q('recht.js') + q('sim.js').replace(ANKER, '\n' + q('ziele.js') + q('markt.js') + q('formen.js') + q('verkehr.js') + ANKER, 1)
 schreib('aus/sim_all.js', sim)
 ohne_export = re.sub(r'\nif\(typeof module.*?\n', '\n', sim)
 ENDE = '</script></body></html>\n'
 def js(fassung):
-    return ohne_export + q('ki.js').replace("const FASSUNG='artefakt'", f"const FASSUNG='{fassung}'") + q('farben.js') + q('wesen.js') + q('bauform.js') + q('ui.js').split('</script></body></html>')[0]
+    return ohne_export + q('ki.js').replace("const FASSUNG='artefakt'", f"const FASSUNG='{fassung}'") + q('farben.js') + q('wesen.js') + q('bauform.js') + q('fahrzeug.js') + q('ui.js').split('</script></body></html>')[0]
 assert '</script' not in js('x').lower()
 
 schreib('aus/artefakt.html', kopf + js('artefakt') + ENDE)

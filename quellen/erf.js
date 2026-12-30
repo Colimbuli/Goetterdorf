@@ -47,6 +47,12 @@ const BERUFIDEE={
  kuenstler:[['freude','kontakt'],['Schatten','Masken','Tanz','Reim','Puppen','Flöten'],['spiel','bühne','reigen','umzug','lied','posse'],['Musikschule','Puppenbühne'],'Bringt das Publikum zum Staunen'],
  waechter:[['sicher'],['Nacht','Horn','Signal','Runden','Tor','Späh'],['laterne','ruf','turm','plan','glocke','riegel'],['Wachstube','Torhaus'],'Hält Diebe vom Dorf fern'],
  richter:[['sicher','lernen'],['Zeugen','Schieds','Urteils','Schwur','Los','Eid'],['buch','spruch','waage','tafel','stein','siegel'],['Archiv','Schiedsstube'],'Lässt Streit gerechter enden']};
+Object.assign(BERUFIDEE,{
+ kutscher:[['handel','vieh'],['Zug','Sattel','Huf','Reise','Post','Zügel'],['geschirr','decke','peitsche','laterne','sitz','bremse'],['Poststation'],'Macht das Reisen leichter'],
+ schiffer:[['handel','lager'],['Anker','Segel','Ruder','Netz','Lotsen','Hafen'],['winde','tau','boje','karte','kiste','laterne'],['Bootshaus'],'Hilft auf dem Wasser'],
+ lok:[['handel','werk'],['Gleis','Weichen','Signal','Schienen','Fahrplan','Kohle'],['hebel','pfeife','uhr','tafel','bremse','schaufel'],['Lokschuppen'],'Hält die Züge pünktlich'],
+ fahrer:[['handel','sicher'],['Reifen','Motor','Straßen','Lade','Hupen','Tank'],['heber','plan','rampe','kasten','karte','spiegel'],['Werkstatt'],'Hält den Verkehr am Laufen'],
+ pilot:[['sicher','lernen'],['Wolken','Flug','Wetter','Höhen','Wind','Funk'],['karte','messer','uhr','brille','buch','kompass'],['Flugschule'],'Macht das Fliegen sicherer']});
 BERUFIDEE.hirte[0]=['vieh','waerme'];
 // Neue Berufe leiten ihre Ideen aus dem ab, was sie dem Dorf bringen
 const ERTRAGIDEE={fleisch:[['vieh','lager'],['Lock','Pirsch','Räucher','Fell','Fährten','Köder'],['pfeife','netz','kammer','messer','stand','beutel']],korn:[['ernte'],0,0,'bauer'],brot:[['brot'],['Küchen','Pfannen','Kräuter','Schmor','Würz','Pilz'],['topf','mörser','löffel','pastete','suppe','rost']],holz:[['holz'],0,0,'holz'],stein:[['stein'],0,0,'stein'],erz:[['erz'],0,0,'berg'],werk:[['werk'],0,0,'schmied'],medizin:[['gesund'],0,0,'heiler'],milch:[['vieh'],0,0,'hirte'],wolle:[['waerme'],0,0,'weber'],tuch:[['waerme'],0,0,'weber'],freude:[['freude','kontakt'],0,0,'kuenstler'],glaube:[['glaube'],0,0,'priester'],wissen:[['lernen'],0,0,'lehrer'],taler:[['handel'],0,0,'haendler']};

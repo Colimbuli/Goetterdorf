@@ -85,6 +85,8 @@ function weg(s){ // Entfernungsfeld zum Ziel; Strassen sind billiger als Wiese
  S_('ufer',[61,100,60,1],10,am('~'));
  S_('wald',[66,2,60,38],26,am('b'));S_('wald',[2,2,60,38],12,am('b'));S_('wald',[2,120,180,24],14,am('b'));S_('bruch',[66,2,64,38],16,am('M'));S_('berg',[131,2,50,38],16,am('E'));
  S_('ufer',[36,14,22,18],10,am('~'));S_('ufer',[4,143,176,8],20,am('~'));
+ // Immer anhaengen, nie dazwischen: Spielstaende merken sich die Nummern
+ for(const x of[88,91,94,97])s('bahnsteig',x,44);S_('flugplatz',[174,113,5,5],5,(x,y)=>nichtWeg(x,y));S_('hafen',[159,143,16,9],6,am('~'));
  for(const p of PLATZ)if(start[I(p.x+(p.w>>1),p.y+p.h)]>=WEIT)throw Error('Grundstück nicht erreichbar '+p.i)}
 
 /* ---------- Gebaeude der gerade aktiven Welt ---------- */

@@ -62,7 +62,7 @@ function einkaufen(w,n){const h=habe(w,n),q=n.need;for(let i=0;i<3;i++){const b=
   else if(k==='schmuck'){h.sm++;q.sinn=klemm(q.sinn+.15);q.freude=klemm(q.freude+.2);n.ruf=klemm((n.ruf??.6)+.04);merke(w,n,'Leistete sich Schmuck',.3)}else{const e=erfVon(w,k);h.er.push(e.id);if(h.er.length>12)h.er.shift();q.freude=klemm(q.freude+.25);if(!(n.kn??=[]).includes(e.id)&&R(w)<.3)n.kn.push(e.id);merke(w,n,'Kaufte: '+e.n,.3)}}return 3}
 
 /* ---------- Was ausser dem Hauptprodukt entsteht ---------- */
-const AMT={lehrer:1,waechter:1,richter:1.3,meister:1.4,bau:1.1,tueftler:.8,heiler:.6,priester:.7};
+const AMT={lehrer:1,waechter:1,richter:1.3,meister:1.4,bau:1.1,tueftler:.8,heiler:.6,priester:.7,kutscher:.7,schiffer:.7,lok:.8,fahrer:.7,pilot:.9};
 function lohnAus(w,n,h,s){const f=AMT[n.job]||((berufVon(w,n.job)||{}).e==='wissen'?.8:0);if(!f||n.dienst>w.t)return;const b=Math.min(w.kasse*.05,.55*f*h*(.8+.4*s)*klemm(w.kasse/(w.npc.length*3),.35,1.5));if(b>0){w.kasse-=b;ein(n,b,'Lohn')}}
 function nebenher(w,n,erz){const L=w.lager,j=n.job,p=w.npc.length;
  if(j==='holz'&&L.holz>p*.9&&L.moebel<vorratZiel(w,'moebel')*1.6){rohstoff(w,n,'holz',.6*erz);liefere(w,n,'moebel',.07*erz)}
@@ -74,14 +74,15 @@ function nebenher(w,n,erz){const L=w.lager,j=n.job,p=w.npc.length;
 /* ---------- Karawane: eine je Jahreszeit ---------- */
 const KAR_AN=3*TPH, KAR_AB=17*TPH, KARWEG=5*TPH;
 // Bricht nachts im Nachbarort auf und ist am Vormittag da
-function karawaneLos(w){w.markt.kar={t:w.t,von:(w.t/TPD|0)%w.orte.length,ex:[],im:[]};if(R(w)<.07){w.markt.kar.weg=1;chronik(w,`Die Karawane aus ${w.orte[w.markt.kar.von].n} bleibt aus.`,1)}}
-function karawane(w){const M=w.markt,L=w.lager,p=w.npc.length,hd=leute(w,'haendler');if(!M.kar||w.t-M.kar.t>=TPD)karawaneLos(w);if(M.kar.weg)return;
- const K=M.kar,ort=w.orte[K.von]||w.orte[0],essbar=L.brot+L.korn;
- const bringe=(k,f)=>{const m=(vorratZiel(w,k)-(L[k]||0))*f;if(m<.5)return;L[k]=(L[k]||0)+m;const a=M.an[k]??={};a[0]=(a[0]||0)+m;K.im.push([k,Math.round(m)])};
+function karawaneLos(w){if(w.vk.ersatz){w.markt.kar=null;return}w.markt.kar={t:w.t,von:(w.t/TPD|0)%w.orte.length,ex:[],im:[]};if(R(w)<.07){w.markt.kar.weg=1;chronik(w,`Die Karawane aus ${w.orte[w.markt.kar.von].n} bleibt aus.`,1)}}
+function karawane(w){const M=w.markt,L=w.lager,p=w.npc.length,hd=leute(w,'haendler');if(!M.kar||w.t-M.kar.t>=TPD)karawaneLos(w);if(!M.kar||M.kar.weg)return;
+ handel(w,M.kar,w.orte[M.kar.von]||w.orte[0],1e9,null);if(M.kar.ex.length&&!M.erste){M.erste=1;chronik(w,'Die erste Karawane erreicht das Dorf und kauft Überschüsse.',3)}}
+// Tausch mit einem Nachbarort. kap begrenzt die Fracht, fahrer bekommen einen Anteil am eigenen Transport.
+function handel(w,K,ort,kap,fahrer){const M=w.markt,L=w.lager,p=w.npc.length,hd=leute(w,'haendler'),essbar=L.brot+L.korn,F_=Math.min(1,kap/(p*1.5));
+ const bringe=(k,f)=>{const m=(vorratZiel(w,k)-(L[k]||0))*f*F_;if(m<.5)return;L[k]=(L[k]||0)+m;const a=M.an[k]??={};a[0]=(a[0]||0)+m;K.im.push([k,Math.round(m)])};
  bringe('salz',.8);bringe('gewuerz',.8);if(w.npc.some(n=>n.taler>90))bringe('schmuck',.5);if(L.tuch<vorratZiel(w,'tuch')*.5)bringe('tuch',.6);if(L.werk<vorratZiel(w,'werk')*.35)bringe('werk',.4);if(L.medizin<vorratZiel(w,'medizin')*.3)bringe('medizin',.4);if(essbar<p*2.5)bringe('korn',.35);if(L.erz<p*.02&&w.offen.berg)bringe('erz',.4);if(L.wolle<p*.02&&alle('weberei').length)bringe('wolle',.4);if(L.holz<p*.8)bringe('holz',.6);if(L.stein<p*.15&&w.offen.bruch)bringe('stein',.4);
- let topf=Math.max(p*.4,Math.min(p*5,p*72-geldmenge(w)));const l=warenVon(w).filter(k=>!FERN.includes(k)&&k!=='brot'&&k!=='milch').map(k=>[k,(L[k]||0)-vorratZiel(w,k)*(k==='korn'?1:1.1)]).filter(x=>x[1]>.5&&(x[0]!=='korn'||essbar>p*7)).sort((a,b)=>b[1]*grundpreis(w,b[0])-a[1]*grundpreis(w,a[0]));
- for(const[k,u]of l){if(topf<1)break;const pr=grundpreis(w,k)*(ort.will.includes(k)?1.35:1)*(hd.length?.8:.6)*(1+bonus(w,'handel')*.3),m=Math.min(u*.55,topf/pr,k==='korn'?1e9:topf*.45/pr),b=m*pr;if(m<.3)continue;topf-=b;L[k]-=m;M.ausfuhr+=b;const zoll=hat(w,'zoll')?b*.12:0,sp=hd.length?(b-zoll)*.2:0;w.kasse+=zoll;if(sp)teile_(w,hd,sp,'Handel');erloes(w,k,m,b-zoll-sp,1);K.ex.push([k,Math.round(m*10)/10,Math.round(b)])}
- if(K.ex.length&&!M.erste){M.erste=1;chronik(w,'Die erste Karawane erreicht das Dorf und kauft Überschüsse.',3)}}
+ let topf=Math.min(kap,Math.max(p*.4,Math.min(p*5,p*72-geldmenge(w))));const l=warenVon(w).filter(k=>!FERN.includes(k)&&k!=='brot'&&k!=='milch').map(k=>[k,(L[k]||0)-vorratZiel(w,k)*(k==='korn'?1:1.1)]).filter(x=>x[1]>.5&&(x[0]!=='korn'||essbar>p*7)).sort((a,b)=>b[1]*grundpreis(w,b[0])-a[1]*grundpreis(w,a[0]));
+ for(const[k,u]of l){if(topf<1)break;const pr=grundpreis(w,k)*(ort.will.includes(k)?1.35:1)*(hd.length?.8:.6)*(fahrer?1.1:1)*(1+bonus(w,'handel')*.3),m=Math.min(u*.55,topf/pr,k==='korn'?1e9:topf*.45/pr),b=m*pr;if(m<.3)continue;topf-=b;L[k]-=m;M.ausfuhr+=b;const zoll=hat(w,'zoll')?b*.12:0,sp=hd.length?(b-zoll)*.2:0;w.kasse+=zoll;if(sp)teile_(w,hd,sp,'Handel');const fl=fahrer&&fahrer.length?(b-zoll-sp)*.15:0;if(fl)teile_(w,fahrer,fl,'Lohn');erloes(w,k,m,b-zoll-sp-fl,1);K.ex.push([k,Math.round(m*10)/10,Math.round(b)])}}
 
 /* ---------- Jeden Tag: Preise, Verschleiss, Buecher ---------- */
 function tagMarkt(w){const M=w.markt,L=w.lager,p=w.npc.length,s=saison(w),d=w.t/TPD|0,alleW=warenVon(w);
