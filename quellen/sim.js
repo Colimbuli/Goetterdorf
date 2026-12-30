@@ -217,6 +217,7 @@ function entscheide(w,n){
  if(!kind&&h>=7&&h<20&&!n.krank&&!(n.kauft&&w.t-n.kauft<TPD*.45)){const wu=wunschVon(w,n);if(wu)add('einkaufen',.18+wu.v*.95-(h<9||h>17?.1:0)-(n.kauft&&w.t-n.kauft<TPD*.6?.35:0),wu.why,alle('markt').length?tuer('markt',n):'platz')}
  if(!kind)add('feiern',(1-q.freude)*.85+(abend?.25:-.25)-(n.taler<4?.6:0)-.25*z('reich')-(nacht?.7:0),'Will den Alltag vergessen',tuer('wirtshaus',n));
  if(!klein&&alle('theater').length&&!nacht)add('theater',(1-q.freude)*.8+(abend?.35:-.3)-(n.taler<2&&!kind?.4:0),'Freut sich auf die Bühne',tuer('theater'));
+ if(!klein&&!nacht&&h>=8&&h<21&&!n.krank){const l=freizeitOrte(w);if(l.length){let b=null,s=-9;for(let i=0;i<4;i++){const x=wahl(w,l),v=R(w)*.3+(x.F.kind?(kind?.3:-.5):0)-(x.x?0:Math.abs(PLATZ[+x.o.slice(1)].x-n.x)*.003);if(v>s){s=v;b=x}}add('vergnuegen',(1-q.freude)*.85+(abend?.12:kind?.02:-.18)+(kind?.12:0)+(b.F.kind&&!kind?-.5:0)-(b.F.v&&n.taler<b.F.v&&!kind?.6:0)-(n.vg&&w.t-n.vg<TPD?.4:0),b.F.why,b.o,b.x||0)}}
  if(a>=ERW&&alle('laterne').length&&w.gewerbe&&n.job!=='gewerbe'&&(abend||nacht)&&h>6)add('laterne',(1-q.freude)*.5+(n.partner?g.untreu*.5-.45:.12)-g.fromm*.45-(n.taler<7?.6:0),'Sucht Zerstreuung',tuer('laterne'));
  if(!klein)add('beten',n.glaube*(.5+.45*g.fromm)+(n.krank||q.satt<.2?.3:0)+(hat(w,'glaubenspflicht')?.2:hat(w,'glaubensfreiheit')?-.08:0)+.3*z('fromm')-(nacht?.7:0)-(n.gebet&&w.t-n.gebet<TPD?.45*(1-z('gebete')):0)+.6*z('gebete'),n.krank?'Bittet um Heilung':q.satt<.2?'Bittet um Brot':'Sucht Nähe zu den Göttern',alle('tempel').length&&n.id%2?tuer('tempel'):'schrein');
  if(n.job&&ideeMoeglich(w,n))add('tuefteln',(abend?.08:0)+g.neugier*(.4+.7*g.klug)+.3*z('erfinder')+(n.insp>w.t?.8:0)-(nacht?.6:0)-(q.wach<.3?.3:0),n.insp>w.t?'Ein göttlicher Einfall lässt nicht los':ideePasst(w,n)?'Arbeitet an: '+ideeName(w,n):'Eine Frage aus der Arbeit lässt nicht los',jobOrt(w,n,n.job));
@@ -229,10 +230,10 @@ function entscheide(w,n){
  if(a>=18&&!n.partner&&(h>10&&h<21)){const zh=zielVon(n,'heirat');let b=null,s=-1;const wahl_=zh?[N(w,zh.p)].filter(Boolean):w.npc.length<90?w.npc:[...Object.keys(n.rel).map(i=>w.idx[i]).filter(Boolean),...Array.from({length:22},()=>wahl(w,w.npc))];for(const m of wahl_)if(m!==n&&passt(w,n,m)){const v=(n.rel[m.id]||0)+R(w)*.3;if(v>s){s=v;b=m}}if(b)add('werben',.5+klemm(s)*.4+.35*Math.max(z('familie'),z('heirat')*1.2)+(abend?.2:0),`Denkt oft an ${b.name}`,null,b.id)}
  const zx=zielVon(n,'frei');if(zx&&a>=6&&!nacht&&h>6)add('versuchen',.45+.75*z('frei')-(n.krank?.7:0)-(q.satt<.25?.4:0),zx.txt,stelleOrt(w,n,zx.o));
  lasterWahl(w,n,add,a,nacht);
- for(const e of o){if(e.k==='staunen')e.s=w.dinge.find(d=>d.id===e.x).spot;else if(e.x&&!e.ort){const m=N(w,e.x);e.s=m.act?m.act.s:m.home}else e.s=freierSpot(w,e.ort,n);e.v-=Math.min(.22,weg(e.s)[I(n.x,n.y)]/2*.004)}
+ for(const e of o){if(e.k==='staunen'||e.k==='vergnuegen'&&e.x)e.s=w.dinge.find(d=>d.id===e.x).spot;else if(e.x&&!e.ort){const m=N(w,e.x);e.s=m.act?m.act.s:m.home}else e.s=freierSpot(w,e.ort,n);e.v-=Math.min(.22,weg(e.s)[I(n.x,n.y)]/2*.004)}
  o.sort((x,y)=>y.v-x.v);const b=o[0]||{k:'schlafen',v:0,why:'Nichts zu tun',s:n.home};
  n.opt=o.slice(0,4).map(e=>({k:e.k,v:+e.v.toFixed(2),why:e.why}));
- const dauer={einkaufen:.75,versuchen:2,theater:2,laterne:1,stehlen:1,raechen:1,heimlich:1.5,verweilen:1.5,helfen:2.5,besuchen:1,staunen:1,ueben:2.5,sammeln:2,essen:.5,schlafen:3,heilen:1.5,lernen:3,spielen:1.5,arbeiten:2.5,plaudern:1,feiern:1.5,beten:.75,tuefteln:2.5,werben:1}[b.k];
+ const dauer={einkaufen:.75,versuchen:2,theater:2,vergnuegen:1.5,laterne:1,stehlen:1,raechen:1,heimlich:1.5,verweilen:1.5,helfen:2.5,besuchen:1,staunen:1,ueben:2.5,sammeln:2,essen:.5,schlafen:3,heilen:1.5,lernen:3,spielen:1.5,arbeiten:2.5,plaudern:1,feiern:1.5,beten:.75,tuefteln:2.5,werben:1}[b.k];
  n.act={k:b.k,s:b.s,why:b.why,x:b.x||0,da:0,rest:Math.round(dauer*TPH)}}
 
 /* ---------- Wirkung einer abgeschlossenen Handlung ---------- */
@@ -242,6 +243,7 @@ function fertig(w,n){const A=n.act,q=n.need,g=n.gene,L=w.lager,S=SPOTS[A.s],ort=
  case'einkaufen':n.kauft=w.t;if(!einkaufen(w,n))q.freude=klemm(q.freude-.02);break;
  case'haft':q.satt=Math.max(q.satt,.55);q.wach=klemm(q.wach+.3);q.freude=klemm(q.freude-.08);if(!(n.haft>w.t)){n.haft=0;merke(w,n,'Kam aus dem Arrest frei',.2)}break;
  case'theater':{const z=versorger(w,n);if(z)dienst(w,z,z===n?1.5:.7,'kuenstler')}q.freude=klemm(q.freude+.55);q.kontakt=klemm(q.kontakt+.15);break;
+ case'vergnuegen':vergnuege(w,n,A);break;
  case'laterne':{if(alter(w,n)<ERW)break;const l=leute(w,'gewerbe');if(!l.length||n.taler<5)break;const b=hat(w,'gewerbe_regeln')?1.5:.5;aus(n,5,'Vergnügen');w.kasse+=b;ein(wahl(w,l),5-b,'Verkauf');q.freude=klemm(q.freude+.35);if(R(w)<(hat(w,'gewerbe_regeln')?.01:.03))anstecken(w,n,1);const p=n.partner&&N(w,n.partner);if(p&&R(w)<.12){p.rel[n.id]=n.rel[p.id]=+klemm((p.rel[n.id]||0)-.3,-1,1).toFixed(3);merke(w,p,`${n.name} hat das Vertrauen verletzt`,-.5)}break}
  case'stehlen':case'raechen':case'heimlich':lasterTat(w,n,A);break;
  case'sammeln':q.satt=klemm(q.satt+.3+.1*g.robust);L.korn+=.3;break;
@@ -322,7 +324,7 @@ function tag(w){const L=w.lager,s=saison(w),d=w.t/TPD|0;
   if(R(w)<.068*platz*satt*(.5+stimmung(w,n))*(n.segen>w.t||m.segen>w.t?2.5:1)*(n.kinder.length>4?.4:1)){n.geburt=w.t;const c=neu(w,{...erbe(w,n,m),home:n.home,eltern:[m.id,n.id],elternN:m.name+' und '+n.name,gen:Math.max(n.gen,m.gen)+1});
    for(const e of[n,m]){e.kinder.push(c.id);c.rel[e.id]=e.rel[c.id]=.7;merke(w,e,c.name+' wurde geboren',.8)}w.stat.geb++;chronik(w,`${n.name} und ${m.name} bekommen ein Kind: ${c.name}.`,1,[n,m]);fx(n,'herz')}}
  if(p<28&&R(w)<.35){const h=leerstesHaus(w),a=neu(w,{alter:20+R(w)*10,home:h,taler:20,sex:'m'}),b=neu(w,{alter:20+R(w)*8,home:h,taler:20,sex:'f'});a.ori=b.ori=0;a.partner=b.id;b.partner=a.id;a.rel[b.id]=b.rel[a.id]=.8;for(const n of[a,b])neuesZiel(w,n);chronik(w,`${a.name} und ${b.name} ziehen von außerhalb zu.`,2)}
- tagOrte(w);kuerzeBez(w);for(let i=0;i<2;i++)berufe(w);neuIndex();
+ tagOrte(w);kuerzeBez(w);if(w.t/TPD===LAMPJAHR*4)chronik(w,'Am Dorfplatz brennen die ersten Straßenlaternen.',3);for(let i=0;i<2;i++)berufe(w);neuIndex();
  // Wissen
  if(anteil(leute(w,'lehrer'),'schrift')>0)for(const n of w.npc)w.archiv|=n.know;
  TECH.forEach((t,i)=>{const T=w.tech[i],k=w.npc.filter(n=>n.know>>i&1).length+(w.archiv>>i&1?1:0);if(T.lebt&&!k){T.lebt=0;T.verloren++;chronik(w,`Wissen verloren: Niemand beherrscht mehr ${t.n}.`,3)}});
@@ -372,7 +374,7 @@ function ladeWelt(d){const vorher=kartenWelt;try{if(!d||![1,2,3,4].includes(d.v)
   if(!Array.isArray(d.geb)||!d.geb.length||d.geb.some(g=>!PLATZ[g.i]||![1,2,3,4,5].includes(g.st)||typeof g.art!=='string'||typeof g.name!=='string'))return null;for(const g of d.geb)Object.assign(g,{x:PLATZ[g.i].x,y:PLATZ[g.i].y,w:PLATZ[g.i].w,h:PLATZ[g.i].h});
   if(!['erf','ideen','erfNamen','taten','gesetze'].every(k=>Array.isArray(d[k]))||d.gesetze.some(g=>!GES[g.k])||[...d.erf,...d.ideen].some(e=>!BEREICH[e.b]||Object.keys(e.w).some(k=>!WK[k])||Object.keys(e.p).some(k=>!PK[k])))return null;
   if(!RECHT[d.recht&&d.recht.st]||!Array.isArray(d.gedenk)||!Array.isArray(d.berufe)||d.berufe.some(b=>!/^x\d+$/.test(b.id)||!ERTRAG[b.e]||!STELLE[b.o]))return null;
-  d.ideen=d.ideen.filter(e=>e.j&&e.j!=='gewerbe'&&Number.isFinite(e.fo)&&(FESTB.includes(e.j)||d.berufe.some(b=>b.id===e.j)));for(const e of d.erf)if(e.j&&!/^\w+$/.test(e.j))delete e.j;
+  d.ideen=d.ideen.filter(e=>e.j&&e.j!=='gewerbe'&&Number.isFinite(e.fo)&&(FESTB.includes(e.j)||d.berufe.some(b=>b.id===e.j)));for(const e of d.erf)if(e.j&&!/^\w+$/.test(e.j))delete e.j;for(const e of[...d.erf,...d.ideen])if(e.geb){e.geb.n=sauber(String(e.geb.n||'Werkhaus')).slice(0,26);heileForm(e)}
   for(const n of d.npc)if(n.job&&!FESTB.includes(n.job)&&!d.berufe.some(b=>b.id===n.job)||n.job==='gewerbe'&&(!d.gewerbe||alter(d,n)<ERW))n.job=null;
   {const m=new Map(d.npc.map(n=>[n.id,n]));for(const n of[...d.npc].sort((a,b)=>a.id-b.id))farbLook(n.id,n.look,...(n.eltern||[]).map(i=>m.get(i)))}
   const alt=fx;fx=()=>{};try{const p=reindex(JSON.parse(JSON.stringify(d)));for(let i=0;i<(p.npc.length>250?TPH*4:TPD);i++)tick(p);if(!p.npc.every(n=>Number.isFinite(n.x)&&Number.isFinite(n.hp)))return null;for(const n of p.npc)for(const z of n.ziele)zielText(p,n,z)}finally{fx=alt}
@@ -410,4 +412,4 @@ function forme(w,n,e){const was=[];
   const G=MENGE[z.k],x={k:z.k,seit:z.seit??w.t,vor:z.vor??n.erf,gott:1};if(G)x.m=klemm(Math.round(z.m)||G[1],G[2],G[3]);if(z.k==='beruf')x.j=z.j;if(z.k==='heirat')x.p=z.p;neu.push(x)}
  if(bild(neu)!==bild(n.ziele)){n.ziele=neu;was.push('Lebensziele')}else n.ziele=n.ziele.filter(z=>z.k==='eigen'||ok.includes(z.k));
  if(was.length){chronik(w,`Schöpfung: ${n.name} wurde verändert (${was.join(', ')}).`,2);n.act=null;fx(n,'stern')}return was}
-if(typeof module!=='undefined')module.exports={WARE,warenVon,warenName,geldmenge,preisVon,gruendeBeruf,planLuecken,flickePlan,planVerbunden,STELLE,ERTRAG,JOBS,GL:()=>GL,PLATZ,TYP,GEBIET,BEREICH,WK,PK,GES,RECHT,bauHindernis,wuensche,betten,schalteGewerbe,abreissen,baue,freiePlaetze,erfinde,erzeugeIdee,pruefeErf,erfWirkung,jahr,gen,zeitalter,boden,W,H,nutzeKarte,hat,pruefeEigen,pruefeTeil,FORM,ZUG,WIRK,TEIL,ORTE,GUT,JOBSF,GENNAME,N,sauber,beruf,verwandt,erlaubteTeile,pruefeErg,zmenge,ladeWelt,forme,alterGrenzen,ziel,hindernis,zielText,ZIELE,NEEDS,neueWelt,tick,TPY,TPD,TECH,GENE,alter,wirke,SPOTS,weg,frei,I,reindex,anteil,stimmung,setFx:f=>fx=f};
+if(typeof module!=='undefined')module.exports={BAUFORM,BAUTEIL,KATALOG,waehleForm,formAusName,formenFrei,freizeitOrte,MOEBEL,moebelDa,WARE,warenVon,warenName,geldmenge,preisVon,gruendeBeruf,planLuecken,flickePlan,planVerbunden,STELLE,ERTRAG,JOBS,GL:()=>GL,PLATZ,TYP,GEBIET,BEREICH,WK,PK,GES,RECHT,bauHindernis,wuensche,betten,schalteGewerbe,abreissen,baue,freiePlaetze,erfinde,erzeugeIdee,pruefeErf,erfWirkung,jahr,gen,zeitalter,boden,W,H,nutzeKarte,hat,pruefeEigen,pruefeTeil,FORM,ZUG,WIRK,TEIL,ORTE,GUT,JOBSF,GENNAME,N,sauber,beruf,verwandt,erlaubteTeile,pruefeErg,zmenge,ladeWelt,forme,alterGrenzen,ziel,hindernis,zielText,ZIELE,NEEDS,neueWelt,tick,TPY,TPD,TECH,GENE,alter,wirke,SPOTS,weg,frei,I,reindex,anteil,stimmung,setFx:f=>fx=f};

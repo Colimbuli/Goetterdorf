@@ -1,13 +1,13 @@
 /* ============ WESEN UND BAUWERKE: aus Formen zusammengesetzt, dann umrandet ============ */
-function formMaler(bb,hh,s,vx=0,vy=0){const g=new Uint8Array(bb*hh).fill(9),set=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<bb&&y<hh)g[y*bb+x]=c};
+function formMaler(bb,hh,s,vx=0,vy=0,leer=9,randF=3){const g=new Uint8Array(bb*hh).fill(leer),set=(x,y,c)=>{x|=0;y|=0;if(x>=0&&y>=0&&x<bb&&y<hh)g[y*bb+x]=c};
  const E=(x,y,a,b,c)=>{x=(x+vx)*s;y=(y+vy)*s;a=Math.max(.8,a*s);b=Math.max(.8,b*s);for(let j=Math.floor(y-b);j<=y+b;j++)for(let i=Math.floor(x-a);i<=x+a;i++)if(((i+.5-x)/a)**2+((j+.5-y)/b)**2<=1)set(i,j,c)};
  const L=(x1,y1,x2,y2,r,c)=>{const n=Math.ceil(Math.hypot(x2-x1,y2-y1)*s)+1;for(let i=0;i<=n;i++)E(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n,r,r,c)};
  const B=(x,y,w_,h,c)=>{x+=vx;y+=vy;for(let j=Math.round(y*s);j<Math.round((y+h)*s);j++)for(let i=Math.round(x*s);i<Math.round((x+w_)*s);i++)set(i,j,c)};
  const T=(p,c)=>{const q=p.map((v,i)=>(v+(i%2?vy:vx))*s),f=(a,b,x,y)=>(q[b]-q[a])*(y-q[a+1])-(q[b+1]-q[a+1])*(x-q[a]);for(let y=Math.floor(Math.min(q[1],q[3],q[5]));y<=Math.max(q[1],q[3],q[5]);y++)for(let x=Math.floor(Math.min(q[0],q[2],q[4]));x<=Math.max(q[0],q[2],q[4]);x++){const a=f(0,2,x+.5,y+.5),b=f(2,4,x+.5,y+.5),d=f(4,0,x+.5,y+.5);if(a>=0&&b>=0&&d>=0||a<=0&&b<=0&&d<=0)set(x,y,c)}};
- const rand=()=>{const k=g.slice();for(let y=0;y<hh;y++)for(let x=0;x<bb;x++)if(k[y*bb+x]===9&&((x&&k[y*bb+x-1]<9)||(x<bb-1&&k[y*bb+x+1]<9)||(y&&k[y*bb+x-bb]<9)||(y<hh-1&&k[y*bb+x+bb]<9)))g[y*bb+x]=3};
+ const rand=()=>{const k=g.slice();for(let y=0;y<hh;y++)for(let x=0;x<bb;x++)if(k[y*bb+x]===leer&&((x&&k[y*bb+x-1]!==leer)||(x<bb-1&&k[y*bb+x+1]!==leer)||(y&&k[y*bb+x-bb]!==leer)||(y<hh-1&&k[y*bb+x+bb]!==leer)))g[y*bb+x]=randF};
  return{E,L,B,T,rand,set,g}}
 const dingCache=new Map();
-function dingBild(d,P,pk,fr){const st=d.fertig?1:d.stufe<.5?0:.5,key=[pk,d.art,d.form,d.gr,d.zug,st,d.fertig?1:Math.round(d.stufe*6),fr].join();let c=dingCache.get(key);if(c)return c;if(dingCache.size>300)dingCache.clear();
+function dingBild(d,P,pk,fr){const st=d.fertig?1:d.stufe<.5?0:.5,key=[pk,d.art,d.form,d.gr,d.zug,st,d.fertig?1:Math.round(d.stufe*6),fr].join();let c=dingCache.get(key);if(c)return c;if(d.art==='bau'&&BAUFORM[d.form])return formBild({f:d.form,id:d.id,st:1,p:d.fertig?1:d.stufe},P,pk,[.45,.65,.85][d.gr-1],d.fertig?fr:0);if(dingCache.size>300)dingCache.clear();
  const bau=d.art==='bau',s=bau?[.5,.85,1.25][d.gr-1]:[.55,.85,1.25][d.gr-1],vx=!bau&&d.zug.includes('feuer')?6:0,vy=d.zug.includes('krone')||d.zug.includes('hoerner')?bau?4:9:0,bb=Math.ceil((37+vx)*s),hh=Math.ceil(((bau?46:33)+vy)*s),m=formMaler(bb,hh,s,vx,vy),{E,L,B,T,rand,set,g}=m,z=x=>d.zug.includes(x),px=(x,y,c)=>set(Math.round((x+vx)*s),Math.round((y+vy)*s),c);
  if(!bau&&!d.fertig){if(d.form==='fisch'){E(12,24,4,2,0);E(22,28,3,1.5,0);rand()}else if(!st){for(const[x,y]of[[6,30],[13,26],[20,29],[27,24]]){E(x,y,2.4,1.8,4);L(x-2,y-3,x-2,y-3,.6,2);L(x,y-4,x,y-4,.6,2);L(x+2,y-3,x+2,y-3,.6,2)}}else{E(18,28,13,5,4);E(18,26,10,3,1);E(18,21,5,7,0);rand();px(16,18,2);px(20,22,2);px(17,24,2)}}
  else if(!bau){const f=fr?3:0;let kx=7,ky=9;

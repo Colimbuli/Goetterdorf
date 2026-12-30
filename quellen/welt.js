@@ -20,7 +20,7 @@ const TYP={
  brunnen:{n:'Brunnenhaus',h:30,s:60,wz:4,tl:30,a:40,max:9999},
  laterne:{n:'Haus zur Laterne',h:70,s:10,wz:3,tl:40,a:45,max:1,job:'gewerbe'}};
 // Erfindungen koennen eigene Gebaeudetypen mitbringen, Art "e<Nummer>"
-const typ=(w,a)=>{if(TYP[a])return TYP[a];const e=w.erf.find(e=>'e'+e.id===a);return e&&e.geb?{n:e.geb.n,h:80,s:45,wz:6,tl:40,a:65,max:1,erf:e}:{n:'Altes Gebäude',h:60,s:20,wz:4,tl:20,a:40,max:0}};
+const typ=(w,a)=>{if(TYP[a])return TYP[a];const i=+a.slice(1),e=w.erf.find(e=>e.id===i);return e&&e.geb?{n:e.geb.n,h:80,s:45,wz:6,tl:40,a:65,max:1,erf:e}:{n:'Altes Gebäude',h:60,s:20,wz:4,tl:20,a:40,max:0}};
 // So viele Leute versorgt ein Gebaeude, bevor ein weiteres noetig wird
 const BEDARFBAU={baeckerei:85,wirtshaus:85,schmiede:110,hof:85,schule:130,heiler:130,markt:240,wache:200,tempel:240,theater:240,lager:110,saege:150,stall:110,weberei:240,bad:260};
 const stufeMax=(w,g)=>g.art==='haus'?(jahr(w)>90?5:4):3;
@@ -56,13 +56,15 @@ function wuensche(w){const p=w.npc.length,L=w.lager,frei_=betten()-p,l=[],j=jahr
  for(const[k,v]of[['bruch',j>4?1:0],['west',j>7?.95:0],['nordwald',w.wald<.55||j>14?.9:0],['ost',PLATZ.filter(q=>o[q.geb]&&!GEB[q.i]).length<4||j>25?.85:0],['berg',j>20&&w.tech[TI.balg].lebt?.8:0],['sued',eng||j>60?.9:0],['ebene',eng||land?.97:0],['hochland',o.ebene&&(eng||land)?.96:0],['see',p>wa*.85||o.hochland&&eng?.95:0],['gebirge',o.hochland&&(eng||w.wald<.35||L.stein<60)?.9:0],['kueste',o.see&&eng?.9:0]])if(v&&!o[k]&&p>=GEBIET[k].p)l.push({k:'gebiet',a:k,v});
  g('steinhuette',1.1);g('stall',alle('stall').length?(w.vieh.schaf+w.vieh.kuh>viehPlatz()*.8&&p>70?.5:0):1);g('mine',w.erzRest>50?.95:0);g('lager',L.korn>(w.silo||300)*.85||L.holz>380?.7:.2);g('kaeserei',alle('stall').length?.6:0);g('weberei',alle('stall').length?.6:0);g('markt',.6);g('bad',.6);g('bibliothek',.7);g('tempel',j>8&&w.npc.reduce((s,n)=>s+n.glaube,0)/p>.35?.65:0);g('theater',.6);
  g('wache',w.taten.length>3?.9:0);g('gericht',w.recht.st>=1&&w.taten.length>4?.85:0);g('laterne',.4);for(const a in BEDARFBAU){const T=TYP[a],n=alle(a).length;if(n&&n<Math.floor(p/BEDARFBAU[a])||T.kern&&n<T.max&&p>85&&T.max>1)g(a,.62-.02*n)}
- for(const e of w.erf)if(e.geb&&e.lebt)g('e'+e.id,.8);
+ for(const e of w.erf)if(e.geb&&e.lebt)g('e'+e.id,FP<4&&!fehlt(w,kosten(w,'e'+e.id)).length?1.35:.8);
  if(o.bruch&&hatErf(w,'bauen')>=1)for(const x of GL)if(x.fertig&&!x.um&&x.st<stufeMax(w,x)&&(x.st<2||hatErf(w,'bauen')>=(x.st<3?3:4)))l.push({k:'stufe',g:x,v:(x.art==='haus'?(frei_<Math.max(14,p*.1)?.75+(eng?.3:0):.3):.5)-.12*x.st+(L.stein>120?.15:0)});
  return l.filter(e=>e.v>0).sort((a,b)=>b.v-a.v)}
 function planBau(w){for(let i=0;i<=Math.min(3,w.npc.length/350|0);i++)planBau_(w)}
+// Bekannte Bauwerke bleiben stehen, auch wenn ihre Erfindung ueberholt ist. Weg muessen sie erst, wenn der Platz fuer neue fehlt.
+function altZuViel(w){const o=PLATZ.filter(q=>w.offen[q.geb]),f=o.filter(q=>!GEB[q.i]).length,b=GL.filter(g=>g.art[0]==='e'&&!TYP[g.art]).length;return b>Math.max(8,o.length*.18)||f<1&&w.erf.some(e=>e.lebt&&e.geb&&!GL.some(g=>g.art==='e'+e.id))}
 function planBau_(w){const laufend=GL.filter(g=>!g.fertig||g.um);w.wunsch='';
  // Ausgediente Gebaeude und leere Haeuser
- if(R(w)<.08){const alt=GL.find(g=>g.fertig&&!g.um&&(g.art[0]==='e'&&!TYP[g.art]&&!(typ(w,g.art).erf||{}).lebt||g.art==='mine'&&w.erzRest<=0||g.art==='laterne'&&bauHindernis(w,'laterne')==='Ist nicht erlaubt.'));if(alt)return abreissen(w,alt,`${alt.name} hat ausgedient und wird abgerissen.`);
+ if(R(w)<.08){const alt=GL.find(g=>g.fertig&&!g.um&&(g.art[0]==='e'&&!TYP[g.art]&&!(typ(w,g.art).erf||{}).lebt&&((formVon(w,g)||{f:'teile'}).f==='teile'||altZuViel(w))||g.art==='mine'&&w.erzRest<=0||g.art==='laterne'&&bauHindernis(w,'laterne')==='Ist nicht erlaubt.'));if(alt)return abreissen(w,alt,`${alt.name} hat ausgedient und wird abgerissen.`);
   const p=w.npc.length;if(betten()-p>26+p*.12){const leer=GL.find(g=>g.art==='haus'&&g.fertig&&!g.um&&w.t-g.seit>TPY*3&&!w.npc.some(n=>n.home===g.i));if(leer)return abreissen(w,leer,`${leer.name} steht leer und wird abgerissen.`)}}
  if(laufend.length>w.npc.length/55)return;
  for(const e of wuensche(w).slice(0,4)){if(e.v<.25)break;

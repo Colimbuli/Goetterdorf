@@ -25,7 +25,7 @@ function pruefeErf(w,e){if(!e||!JOBZ[e.j])return null;const W=[...new Set(e.wk||
  if(pk.includes('erz')&&!w.offen.berg)pk[pk.indexOf('erz')]='holz';if(pk.includes('stein')&&!w.offen.bruch)pk[pk.indexOf('stein')]='holz';
  const x={id:++w.lfd,n,t:sauber(String(e.t||berufIdee(w,e.j)[4])).trim().slice(0,150).replace(/[.\s]+$/,''),b:e.b,j:e.j,fo:0,w:{},p:{},d:2.6+R(w)*1.6,kost:{holz:15+R(w)*30|0},gen:gen(w),q:e.q==='ki'?'ki':'spiel',erst:0,wer:'',lebt:0,v:0};
  wk.forEach((k,i)=>x.w[k]=+((i?.09:.17)+R(w)*.05).toFixed(2));[...new Set(pk)].forEach((k,i)=>x.p[k]=+((i?.05:.09)+R(w)*.04).toFixed(2));if(w.offen.bruch&&R(w)<.5)x.kost.stein=10+R(w)*25|0;
- const g=e.geb&&sauber(String(e.geb)).replace(/["„“*#]/g,'').trim().slice(0,26);if(g&&g.length>2&&!Object.values(TYP).some(t=>falten(t.n)===falten(g))&&!w.erf.some(o=>o.geb&&falten(o.geb.n)===falten(g)))x.geb={n:g};return x}
+ const g=e.geb&&sauber(String(e.geb)).replace(/["„“*#]/g,'').trim().slice(0,26);if(g&&g.length>2&&!Object.values(TYP).some(t=>falten(t.n)===falten(g))&&!w.erf.some(o=>o.geb&&falten(o.geb.n)===falten(g))){const f=waehleForm(w,g,e.form,x.id);if(f){x.geb={n:g,...f};const k=BAUFORM[f.f].wk;if(k&&!x.w[k])x.w[k]=.08}}return x}
 // Jede Idee stammt aus einem Beruf: Nutzen, Vorsilben, Kernwoerter, Gebaeude, Beschreibung (fuer Ideen ohne KI)
 const BERUFIDEE={
  bauer:[['ernte','lager'],['Furchen','Saat','Garben','Dresch','Rüben','Hafer'],['egge','sichel','wender','sieb','karren','walze','hacke'],['Dreschtenne','Saatkammer'],'Erleichtert die Arbeit auf dem Feld'],
@@ -56,7 +56,10 @@ const ausuebende=(w,j)=>leute(w,j);
 // Welcher ausgeuebte Beruf ist dran? Lange ohne Neues, mehrere Leute, passend zur Not im Dorf.
 function naechsterBeruf(w,ohne=[]){const zahl={};for(const n of w.npc)if(n.job&&JOBZ[n.job])zahl[n.job]=(zahl[n.job]||0)+1;const ber=naechsterBereich(w);let b=null,s=-99;
  for(const j in zahl){if(ohne.includes(j))continue;const l=w.erf.filter(e=>e.j===j),z=l.length?Math.max(...l.map(e=>e.erst)):-TPY*30,wk=berufIdee(w,j)[0],v=Math.min(1,(w.t-z)/(TPY*60))+.16*Math.min(4,zahl[j])+(wk.some(k=>BEREICH[ber].w.includes(k))?.45:0)+R(w)*.5-(w.ideen.some(e=>e.j===j)?3:0);if(v>s){s=v;b=j}}return b}
-function erzeugeIdee(w){const j=naechsterBeruf(w);if(!j)return;const[W,V,Kw,G,T]=berufIdee(w,j),za=zeitalter(w)[2];
+function erzeugeIdee(w){const j=naechsterBeruf(w);if(!j)return;const[W,V,Kw,G,T]=berufIdee(w,j),za=zeitalter(w)[2],da=namenDa(w),kat=(KATALOG[j]||[]).filter(k=>BAUFORM[k].z<=epoche(w)&&!w.erf.some(e=>e.lebt&&e.geb&&e.geb.f===k)&&GL.filter(g=>{const f=formVon(w,g);return f&&f.f===k}).length<1+w.npc.length/500&&!w.ideen.some(e=>e.geb&&e.geb.f===k));
+ // Bekannte Bauwerke: beim ersten Mal unter ihrem Namen, spaeter mit Vorsilbe
+ if(kat.length&&R(w)<.42)for(let i=0;i<20;i++){const f=wahl(w,kat),F=BAUFORM[f],v=wahl(w,i%2?za:V),n=da.has(falten(F.n))?v+(F.s||F.n).toLowerCase():F.n;if(glatt(F.n).startsWith(glatt(v)))continue;const x=pruefeErf(w,{j,n,t:F.t,wk:[wahl(w,W)],geb:n,form:F.n,q:'spiel'});if(x){w.ideen.push(x);return x}}
+
  for(let i=0;i<60;i++){const v=R(w)<.4?wahl(w,za):wahl(w,V),k=wahl(w,Kw);let n=v+k;if(i>25)n+=' '+(2+(R(w)*(i>45?90:7)|0));const wk=[wahl(w,W)];if(R(w)<.4)wk.push(wahl(w,W));
   const x=pruefeErf(w,{j,n,t:T,wk,geb:G.length&&R(w)<.3?wahl(w,G):'',q:'spiel'});if(x){w.ideen.push(x);return x}}}
 // Der Fortschritt haengt an der Idee, nicht am Kopf: Kollegen koennen weitermachen

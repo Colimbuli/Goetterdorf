@@ -40,7 +40,7 @@ function wirkeDialog(w,a,b,r){if(!N(w,a.id)||!N(w,b.id)||r.zeilen.length<2)retur
  for(const[n,m]of[[a,b],[b,a]]){n.need.kontakt=klemm(n.need.kontakt+.15);if(r.merkt[n.id])merke(w,n,`Gespräch mit ${m.name}: ${r.merkt[n.id]}`,r.wirk<0?-.3:.3)}}
 
 const FORMALIAS={drache:/drach|lindwurm|wyvern/,vogel:/vogel|greif|adler|phoenix|eule|rabe|taube/,vierbeiner:/pferd|einhorn|wolf|woelf|hund|katze|baer|loewe|hirsch|kuh|schaf|tier|vierbein|fuchs/,schlange:/schlange|wurm|drachenwurm/,geist:/geist|gespenst|engel|\bfee|\belfe/,riese:/riese|troll|golem|ritter|held|zwerg/,fisch:/fisch|wal\b|hai\b|nixe|karpfen/,turm:/turm|burg|schloss|kirche|leuchtturm|tempel/,statue:/statue|denkmal|standbild/,baum:/baum|eiche|wald/,garten:/garten|blume|park|beet/,schiff:/schiff|boot|floss/,tor:/\btor\b|bruecke|bogen|mauer|portal/,haus:/haus|huette|schule|laden|zelt|muehle|bibliothek/};
-function errateForm(t){const f=falte(t);for(const k in FORMALIAS)if(FORMALIAS[k].test(f)||f.includes(k))return k;return null}
+function errateForm(t){const f=falte(t),b=formAusName(t);if(b&&b!=='park')return b;for(const k in FORMALIAS)if(k==='turm'&&b)return b;else if(FORMALIAS[k].test(f)||f.includes(k))return k;return null}
 const artVon=f=>FORM.wesen[f]?'wesen':'bau';
 function errateErg(txt){const f=errateForm(txt)||'statue';return pruefeErg({art:artVon(f),form:f,gr:/klein/.test(falte(txt))?1:/gross|riesig|maechtig/.test(falte(txt))||f==='drache'?3:2,zug:f==='drache'?['fluegel']:/einhorn/.test(falte(txt))?['hoerner']:[],name:FORM[artVon(f)][f],wirk:'freude'})}
 /* ---------- Eigene Ziele: erst bewerten, dann Schritte frei erfinden, spaeter anpassen ---------- */
@@ -193,7 +193,7 @@ async function passeAn(w,n,z){const max=klemm(z.teile.length-z.i+1,1,Math.max(1,
 function promptErf(w){const L=w.lager,p=w.npc.length,z=zeitalter(w)[0],not=[];if(L.brot<p*1.5)not.push('zu wenig Brot');if(L.holz<120)not.push('zu wenig Holz');if(L.stein<40)not.push('zu wenig Stein');if(L.werk<15)not.push('zu wenig Werkzeug');if(w.npc.filter(n=>n.krank).length>3)not.push('viele Kranke');if(w.taten.filter(t=>w.t-t.t<TPY*4).length>2)not.push('viele Vergehen');if(w.unmut>.3)not.push('Unmut im Volk');
  const j1=naechsterBeruf(w),j2=naechsterBeruf(w,[j1]),J=[j1,j2].filter(Boolean),alt=[...w.erf.filter(e=>e.lebt),...w.ideen].slice(-14).map(e=>e.n).join(', ');
  const zeig=j=>{const l=ausuebende(w,j),b=berufVon(w,j),o=jobOrt(w,l[0],j),s=ortText(w,j,o),da=w.erf.filter(e=>e.j===j).slice(-3).map(e=>e.n);return`- ${JOBS[j]}: ${l.length} ${l.length===1?'Person':'Personen'}, Arbeitsort ${s}${b?`, bringt dem Dorf ${ERTRAG[b.e]}`:''}.${da.length?` Aus diesem Beruf gibt es schon: ${da.join(', ')}.`:''}`};
- const bs=J.includes('wirt')?`ERFINDUNG | ${JOBS.bauer} | Vogelklapper | Der Wind schlägt Hölzer zusammen und hält Krähen vom Korn fern. | ernte | laerm | keins`:`ERFINDUNG | ${JOBS.wirt} | Murmeltresen | Kugeln rollen durch Rinnen im Tresen, die schnellste gewinnt ein Bier. | freude, kontakt | laerm | keins`;
+ const bs=J.includes('wirt')?`ERFINDUNG | ${JOBS.bauer} | Vogelklapper | Der Wind schlägt Hölzer zusammen und hält Krähen vom Korn fern. | ernte | laerm | keins | keine`:`ERFINDUNG | ${JOBS.wirt} | Murmeltresen | Kugeln rollen durch Rinnen im Tresen, die schnellste gewinnt ein Bier. | freude, kontakt | laerm | keins | keine`;
  return`Du erfindest Neues für ein kleines Dorf in einem Aufbauspiel. Zeitalter: ${z}. Einwohner: ${p}. Probleme: ${not.join(', ')||'keine großen'}.
 
 Diese Berufe denken gerade über Verbesserungen nach:
@@ -205,9 +205,10 @@ Denke dir ${J.length===2?'zwei neue, originelle Erfindungen aus, für jeden der 
 
 Mögliche Nutzen: ${Object.keys(WK).join(', ')}
 Mögliche Nachteile: ${Object.keys(PK).join(', ')}
+Etwa jede zweite Erfindung darf ein eigenes Gebäude haben. Mögliche Bauformen dafür: ${formenFrei(w).map(k=>BAUFORM[k].n).join(', ')}. Passt keine, nenne Teile, zum Beispiel Halle mit Turm, Kuppel, Schornstein oder Vordach.
 
 Format, je Erfindung eine Zeile:
-ERFINDUNG | Beruf | Name | Beschreibung in höchstens 14 Wörtern | Nutzen | Nachteil | neues Gebäude oder keins
+ERFINDUNG | Beruf | Name | Beschreibung in höchstens 14 Wörtern | Nutzen | Nachteil | neues Gebäude oder keins | Bauform oder keine
 
 Beispiel:
 ${bs}
@@ -218,7 +219,7 @@ function ortText(w,j,o){const b=berufVon(w,j);if(b)return STELLE[b.o][0];if(ORTE
 function leseBeruf(w,s){const f=falte(s||'').replace(/[^a-z]/g,'');if(f.length<3)return null;const l=Object.keys(JOBZ).filter(j=>w.npc.some(n=>n.job===j)),fo=j=>[JOBS[j],JOBSF[j]].map(x=>falte(x).replace(/[^a-z]/g,''));
  return l.find(j=>fo(j).includes(f))||l.filter(j=>fo(j).some(x=>f.startsWith(x))).sort((a,b)=>fo(b)[0].length-fo(a)[0].length)[0]||null}
 function leseErf(w,t){const r=[],li=(s,o)=>falte(s||'').split(/[^a-z]+/).filter(x=>o[x]);
- for(const z of ohneDenken(t).split('\n')){const p=z.replace(/[*_`#]/g,'').replace(/^\s*(?:[-–•]|\d+[.)])\s*/,'').replace(/^\s*ERFINDUNG\s*\d*\s*:/i,'ERFINDUNG |').split(/\s*\|\s*/).map(x=>x.trim());if(!/^erfindung/i.test(p[0]))continue;const j=leseBeruf(w,p[1]);if(!j||!p[2]||/^(murmeltresen|vogelklapper)$/i.test(p[2]))continue;const g=putz(p[6]||'');r.push({j,n:putz(p[2]),t:putz(p[3]||''),wk:li(p[4],WK),pk:li(p[5],PK),geb:/^(kein|-|nein|ohne)/i.test(g)?'':g,q:'ki'})}return r.slice(0,3)}
+ for(const z of ohneDenken(t).split('\n')){const p=z.replace(/[*_`#]/g,'').replace(/^\s*(?:[-–•]|\d+[.)])\s*/,'').replace(/^\s*ERFINDUNG\s*\d*\s*:/i,'ERFINDUNG |').split(/\s*\|\s*/).map(x=>x.trim());if(!/^erfindung/i.test(p[0]))continue;const j=leseBeruf(w,p[1]);if(!j||!p[2]||/^(murmeltresen|vogelklapper)$/i.test(p[2]))continue;const g=putz(p[6]||'');r.push({j,n:putz(p[2]),t:putz(p[3]||''),wk:li(p[4],WK),pk:li(p[5],PK),geb:/^(kein|-|nein|ohne)/i.test(g)?'':g,form:/^(kein|-|nein|ohne)/i.test(p[7]||'')?'':putz(p[7]||'').slice(0,60),q:'ki'})}return r.slice(0,3)}
 const promptGesetz=(w,k)=>`In einem kleinen Dorf wurde ein Gesetz beschlossen: ${GES[k].n}. Inhalt: ${GES[k].t}. Formuliere dieses Gesetz in genau einem feierlichen, leicht altertümlichen Satz auf Deutsch mit höchstens 25 Wörtern. Ändere den Inhalt nicht. Antworte nur mit dem Satz.`;
 
 /* ---------- Anbieter. Jeder liefert den ganzen Text und meldet unterwegs den Zwischenstand. ---------- */

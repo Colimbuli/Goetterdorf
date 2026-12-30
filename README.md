@@ -24,6 +24,8 @@ Danach lädt Perchance das Spiel bei jedem Öffnen aus `goetterdorf.js`. Nach ei
 | `quellen/sim.js` | Bewohner, Bedürfnisse, Entscheidungen, Spielstände |
 | `quellen/ziele.js` | Frei erfundene Lebensziele und neue Berufe |
 | `quellen/markt.js` | Waren, Preise, Konsum, Karawane, Kassenbuch |
+| `quellen/formen.js` | Bauformen, Epochen, Ausflugsziele, Straßenmöbel |
+| `quellen/bauform.js` | Bilder der Bauformen |
 | `quellen/ki.js` | Anfragen an die KI und Anbieter |
 | `quellen/farben.js` | Farben je Material, Jahreszeit und Nacht, klassische Ansicht |
 | `quellen/wesen.js` | Bilder für Wesen und Bauwerke |
