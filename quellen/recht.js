@@ -12,6 +12,7 @@ const GES={
  armenhilfe:{n:'Armenhilfe',t:'Die Dorfkasse unterstützt Bedürftige',not:w=>w.npc.filter(arm).length/w.npc.length*2.2,fuer:(w,n)=>(arm(n)?.7:-.1)+n.gene.gesellig*.4-n.gene.gier*.6},
  kopfsteuer:{n:'Kopfsteuer',t:'Alle Erwachsenen zahlen gleich viel',weg:'einkommensteuer',not:w=>w.kasse<130?.8:.1,fuer:(w,n)=>n.taler/70-.35-n.gene.gier*.4+n.gene.fromm*.2},
  einkommensteuer:{n:'Einkommensteuer',t:'Wer mehr verdient, zahlt mehr',weg:'kopfsteuer',ab:3,not:w=>w.kasse<130?.8:hat(w,'kopfsteuer')&&w.unmut>.25?.7:.15,fuer:(w,n)=>.35-n.taler/90-n.gene.gier*.3+n.gene.klug*.3},
+ zoll:{n:'Zoll',t:'Die Karawane zahlt Abgaben an die Dorfkasse',not:w=>w.kasse<w.npc.length*2?.75:.3,fuer:(w,n)=>.35-(n.job==='haendler'?1.2:0)-n.gene.gier*.3+n.gene.klug*.2},
  erbsteuer:{n:'Erbsteuer',t:'Ein Viertel jedes Erbes geht an das Dorf',ab:3,not:w=>w.kasse<130?.5:.15,fuer:(w,n)=>.2-n.taler/80-n.gene.gier*.3},
  ruhetag:{n:'Ruhetag',t:'Einmal im Jahr ruht die Arbeit',not:w=>.35+last_(w,'laerm'),fuer:(w,n)=>.45-n.gene.fleiss*.7+n.gene.fromm*.4},
  glaubensfreiheit:{n:'Glaubensfreiheit',t:'Niemand muss beten',weg:'glaubenspflicht',ab:2,not:w=>hat(w,'glaubenspflicht')?.6:.3,fuer:(w,n)=>.55-n.gene.fromm*1.1+n.gene.klug*.3},
@@ -46,8 +47,8 @@ function urteil(w,t,o,art){const st=w.recht.st,r=w.npc.find(n=>n.job==='richter'
  else if(hat(w,'strafe_mild')){t.dienst=w.t+TPD*4;s+=' und leistet Arbeitsdienst'}
  return s+'.'}
 function setTimeoutTat(w,r){w.taten.push({t:w.t,art:'bestechung',wer:r.name,id:r.id,opfer:'',urteil:'Verliert das Amt'})}
-function steuern(w){const k=hat(w,'kopfsteuer'),e=hat(w,'einkommensteuer');if(k||e)for(const n of w.npc){if(alter(w,n)<18||n.taler<2)continue;let b=k?w.satz*7:Math.max(0,n.taler-12)*w.satz*.16;if(n.gene.gier>.62&&R(w)<.5){if(R(w)<.02+(e?.02:0)&&!(n.letzte&&w.t-n.letzte<TPY*4))tat(w,'steuer',n,null);b*=.3}b=Math.min(n.taler,b);n.taler-=b;w.kasse+=b;w.steuerJahr=(w.steuerJahr||0)+b}
- if(hat(w,'armenhilfe'))for(const n of w.npc)if(alter(w,n)>=16&&n.taler<4&&w.kasse>40){n.taler+=1.5;w.kasse-=1.5}
+function steuern(w){const k=hat(w,'kopfsteuer'),e=hat(w,'einkommensteuer');if(k||e)for(const n of w.npc){if(alter(w,n)<18||n.taler<2)continue;let b=k?w.satz*7:Math.max(0,n.taler-12)*w.satz*.16;if(n.gene.gier>.62&&R(w)<.5){if(R(w)<.02+(e?.02:0)&&!(n.letzte&&w.t-n.letzte<TPY*4))tat(w,'steuer',n,null);b*=.3}b=aus(n,b,'Steuern');w.kasse+=b;w.steuerJahr=(w.steuerJahr||0)+b}
+ if(hat(w,'armenhilfe'))for(const n of w.npc)if(alter(w,n)>=16&&n.taler<4&&w.kasse>40){ein(n,1.5,'Armenhilfe');w.kasse-=1.5}
  if((w.t/TPD|0)%4===0&&(k||e)){w.satz=klemm(w.satz+(w.kasse<120?.02:w.kasse>300?-.02:0),.02,.35);w.steuerLetzt=Math.round(w.steuerJahr||0);w.steuerJahr=0}
  // Unmut und Aufstand
  let u=0;const p=w.npc.length,rl=w.npc.filter(n=>alter(w,n)>=18).map(n=>n.taler).sort((a,b)=>b-a),rs=rl.reduce((a,b)=>a+b,0)||1,kluft=klemm(rl.slice(0,Math.ceil(rl.length*.1)).reduce((a,b)=>a+b,0)/rs-.25,0,.6);w.kluft=+kluft.toFixed(2);const hun=w.npc.filter(n=>n.need.satt<.15).length/p,z=(k||e?w.satz*(k?1.5:1.1):0)+(hat(w,'strafe_hart')?.08:0)+(hat(w,'glaubenspflicht')?.1:0)+(hat(w,'glaubensfreiheit')?-.05:0)+hun*1.5+last_(w,'neid')*.5+kluft*(hat(w,'armenhilfe')?.35:.6)+(w.t<(w.hungerT||0)?.15:0)+(w.recht.st>=4?-.08:0)-(hat(w,'armenhilfe')?.06:0)-(hat(w,'ruhetag')?.04:0);

@@ -107,8 +107,8 @@ function einziehen(w,n,haus){n.home=haus}
 function leerstesHaus(w){const c=Object.fromEntries(HAUS.map(h=>[h,0]));for(const n of w.npc)c[n.home]++;const v=h=>c[h]/(GEB[h].art==='haus'?PLATZGELD[GEB[h].st]:6);return HAUS.reduce((a,b)=>v(b)<v(a)?b:a)}
 
 // Alles, was seit der dritten Fassung dazugekommen ist
-const neueFelder=()=>({offen:{kern:1},wald:.9,vieh:{schaf:0,kuh:0},erzRest:3000,erf:[],ideen:[],erfNamen:[],genI:0,genN:0,bon:{},lad:{},taten:[],recht:{st:0},gesetze:[],satz:0,unmut:0,gewerbe:false,wunsch:'',baugeld:0,berufe:[],gedenk:[]});
-const LAGERNEU={stein:0,erz:0,fleisch:0,milch:0,wolle:0,tuch:0};
+const neueFelder=()=>({offen:{kern:1},wald:.9,vieh:{schaf:0,kuh:0},erzRest:3000,erf:[],ideen:[],erfNamen:[],genI:0,genN:0,bon:{},lad:{},taten:[],recht:{st:0},gesetze:[],satz:0,unmut:0,gewerbe:false,wunsch:'',baugeld:0,berufe:[],gedenk:[],markt:neuerMarkt()});
+const LAGERNEU={stein:0,erz:0,fleisch:0,milch:0,wolle:0,tuch:0,kaese:0,moebel:0,schmuck:0,salz:0,gewuerz:0};
 function neueWelt(seed){
  const w={v:3,seed,rng:seed|0,t:TPH*7,lfd:0.0,npc:[],chron:[],lager:{korn:260,brot:160,holz:180,werk:24,medizin:12,...LAGERNEU},kasse:400,mana:40,archiv:0,regen:0,flut:0,tech:TECH.map(()=>({erst:0,wer:'',lebt:0,verloren:0})),hist:[],stat:{geb:0,tot:0,ziele:0,alt:[]},fokus:'',ziel:{},frei:false,dinge:[],...neueFelder(),geb:kernGeb()};
  reindex(w);nutzeKarte(w);let h=0;
@@ -116,7 +116,7 @@ function neueWelt(seed){
   const k=i<8?2:1;for(let j=0;j<k&&w.npc.length<46;j++){const c=neu(w,{...erbe(w,a,b),alter:Math.max(1,Math.min(15,al-20-j*3)*R(w)+1),home,eltern:[a.id,b.id],elternN:a.name+' und '+b.name,gen:2});a.kinder.push(c.id);b.kinder.push(c.id);for(const e of[a,b])c.rel[e.id]=e.rel[c.id]=.7}}
  while(w.npc.length<50)neu(w,{alter:w.npc.length%2?58+R(w)*10:17+R(w)*8,home:HAUS[11-(w.npc.length%4)],taler:30});
  for(const n of w.npc)for(let i=0;i<4;i++){const o=wahl(w,w.npc);if(o!==n&&!(o.id in n.rel))n.rel[o.id]=o.rel[n.id]=.15+R(w)*.3}
- for(let i=0;i<60;i++)berufe(w);
+ w.lager.tuch=12;w.lager.moebel=4;for(let i=0;i<60;i++)berufe(w);
  for(const n of w.npc){if(n.job)n.skill[n.job]=klemm(.2+R(w)*.3+alter(w,n)/150);if(alter(w,n)>=16)neuesZiel(w,n)}
  messen(w);chronik(w,'Fünfzig Menschen gründen ein Dorf im Tal.',3);return w}
 
@@ -125,8 +125,8 @@ function bedarf(w){const p=w.npc.length,L=w.lager,bt=(L.brot+L.korn*.9)/(p*2),b=
  const kinder=w.npc.filter(n=>{const a=alter(w,n);return a>=6&&a<16}).length,krank=w.npc.filter(n=>n.krank).length;
  const eBauer=(1+.35*anteil(b,'felder')+.5*anteil(b,'pflug'))*(1+bonus(w,'ernte')),eBk=(1+.6*anteil(bk,'muehle'))*(1+bonus(w,'brot')),da=a=>alle(a).length,fl=GL.filter(g=>!g.fertig||g.um).length,vi=w.vieh.schaf+w.vieh.kuh;
  return{bauer:Math.ceil(p*.3/eBauer*klemm(1.75-bt/6,.6,1.7)),baecker:Math.max(2,Math.ceil(p*.1/eBk*klemm(2-L.brot/(p*2.2),.7,1.8))),holz:Math.max(1,Math.ceil(p*.075*klemm(2-L.holz/(p*2.6),.4,2))),
-  schmied:Math.max(1,Math.ceil(p*.03*klemm(2-L.werk/(p*.4),.4,2))),wirt:p>25?2:1,lehrer:kinder?Math.ceil(kinder/9):0,heiler:krank>5||L.medizin<5?3:p>25?2:1,meister:1,tueftler:0,bau:fl?Math.ceil(p/24)+fl:0,stein:da('steinhuette')&&L.stein<130?Math.ceil(p/32):0,berg:da('mine')&&w.erzRest>0&&L.erz<80?Math.ceil(p/38):0,hirte:da('stall')?Math.ceil(vi/13):0,weber:da('weberei')&&L.wolle>8&&L.tuch<p?Math.ceil(p/55):0,
-  haendler:da('markt')?Math.ceil(p/60):0,priester:da('tempel')?stufe('tempel'):0,kuenstler:da('theater')?1+stufe('theater'):0,waechter:da('wache')?Math.ceil(p/45):0,richter:da('gericht')?1:0,...Object.fromEntries(w.berufe.map(b=>[b.id,1+(p>80&&(EMENGE[b.e]===undefined||L[b.e]<p*.4)?1:0)])),gewerbe:da('laterne')&&w.npc.some(n=>willGewerbe(w,n)||n.job==='gewerbe')?Math.ceil(p/60):0}}
+  schmied:Math.max(1,Math.ceil(p*.035*klemm(2-L.werk/(p*.4),.4,2))),wirt:p>25?2:1,lehrer:kinder?Math.ceil(kinder/9):0,heiler:krank>5||L.medizin<5?3:p>25?2:1,meister:1,tueftler:0,bau:fl?Math.ceil(p/24)+fl:0,stein:da('steinhuette')&&L.stein<130?Math.ceil(p/32):0,berg:da('mine')&&w.erzRest>0&&L.erz<80?Math.ceil(p/38):0,hirte:da('stall')?Math.ceil(vi/13):0,weber:da('weberei')&&L.wolle>4&&L.tuch<p*.8?Math.ceil(p/40):0,
+  haendler:da('markt')?Math.ceil(p/50):0,priester:da('tempel')?stufe('tempel'):0,kuenstler:da('theater')?1+stufe('theater'):0,waechter:da('wache')?Math.ceil(p/45):0,richter:da('gericht')?1:0,...Object.fromEntries(w.berufe.map(b=>[b.id,1+(p>80&&(EMENGE[b.e]===undefined||L[b.e]<p*.4)?1:0)])),gewerbe:da('laterne')&&w.npc.some(n=>willGewerbe(w,n)||n.job==='gewerbe')?Math.ceil(p/60):0}}
 const MAXTUEFTLER=3;
 function berufe(w){const soll=bedarf(w);w.ziel=soll;const ist={};for(const j in JOBS)ist[j]=0;
  const erw=w.npc.filter(n=>{const a=alter(w,n);if(a>=66&&n.job&&n.job!=='meister'&&!n.fest)n.job=null;return a>=16&&a<66&&!n.fest});for(const n of w.npc)if(n.job)ist[n.job]++;
@@ -211,6 +211,7 @@ function entscheide(w,n){
  if(kind)add('spielen',(1-q.freude)*.9+.3-(nacht?1:0),'Will toben',R(w)<.5?'teich':'platz');
  if(n.job&&h>=6.5&&h<17+3*z('reich')){const ruhe=hat(w,'ruhetag')&&(w.t/TPD|0)%4===1?.6:0,dienst=n.dienst>w.t?.5:0,dringend=w.fokus===n.job||((n.job==='bauer'||n.job==='baecker')&&L.brot<w.npc.length)?.5:0;add('arbeiten',.62+g.fleiss*.45+(1-q.sinn)*.35+dringend+.2*Math.max(z('reich'),z('meister'),(zielVon(n,'koennen')||{}).j===n.job?z('koennen'):0)+((GUT[(zielVon(n,'vorrat')||{}).g]||[])[1]===n.job?.35*z('vorrat'):0)-(n.krank?.7:0)-ruhe+dienst-last_(w,'traege')*.3,dienst?'Leistet Arbeitsdienst':z('reich')&&z('reich')>=z('meister')?'Will Taler verdienen':z('meister')?'Will im Beruf besser werden':dringend?'Das Dorf braucht dringend Nachschub':'Pflichtgefühl und Arbeitszeit',jobOrt(w,n,n.job))}
  if(!klein)add('plaudern',(1-q.kontakt)*(.5+.8*g.gesellig)+(abend?.15:0)+.2*z('beliebt')-(nacht?.8:0),q.kontakt<.35?'Fühlt sich einsam':'Hat Lust auf Gesellschaft',R(w)<.8?'platz':'teich');
+ if(!kind&&h>=7&&h<20&&!n.krank){const wu=wunschVon(w,n);if(wu)add('einkaufen',.18+wu.v*.95-(h<9||h>17?.1:0)-(n.kauft&&w.t-n.kauft<TPD*.6?.35:0),wu.why,alle('markt').length?tuer('markt',n):'platz')}
  if(!kind)add('feiern',(1-q.freude)*.85+(abend?.25:-.25)-(n.taler<4?.6:0)-.25*z('reich')-(nacht?.7:0),'Will den Alltag vergessen',tuer('wirtshaus',n));
  if(!klein&&alle('theater').length&&!nacht)add('theater',(1-q.freude)*.8+(abend?.35:-.3)-(n.taler<2&&!kind?.4:0),'Freut sich auf die Bühne',tuer('theater'));
  if(a>=ERW&&alle('laterne').length&&w.gewerbe&&n.job!=='gewerbe'&&(abend||nacht)&&h>6)add('laterne',(1-q.freude)*.5+(n.partner?g.untreu*.5-.45:.12)-g.fromm*.45-(n.taler<7?.6:0),'Sucht Zerstreuung',tuer('laterne'));
@@ -228,30 +229,26 @@ function entscheide(w,n){
  for(const e of o){if(e.k==='staunen')e.s=w.dinge.find(d=>d.id===e.x).spot;else if(e.x&&!e.ort){const m=N(w,e.x);e.s=m.act?m.act.s:m.home}else e.s=freierSpot(w,e.ort);e.v-=Math.min(.22,weg(e.s)[I(n.x,n.y)]/2*.004)}
  o.sort((x,y)=>y.v-x.v);const b=o[0]||{k:'schlafen',v:0,why:'Nichts zu tun',s:n.home};
  n.opt=o.slice(0,4).map(e=>({k:e.k,v:+e.v.toFixed(2),why:e.why}));
- const dauer={versuchen:2,theater:2,laterne:1,stehlen:1,raechen:1,heimlich:1.5,verweilen:1.5,helfen:2.5,besuchen:1,staunen:1,ueben:2.5,sammeln:2,essen:.5,schlafen:3,heilen:1.5,lernen:3,spielen:1.5,arbeiten:2.5,plaudern:1,feiern:1.5,beten:.75,tuefteln:2.5,werben:1}[b.k];
+ const dauer={einkaufen:.75,versuchen:2,theater:2,laterne:1,stehlen:1,raechen:1,heimlich:1.5,verweilen:1.5,helfen:2.5,besuchen:1,staunen:1,ueben:2.5,sammeln:2,essen:.5,schlafen:3,heilen:1.5,lernen:3,spielen:1.5,arbeiten:2.5,plaudern:1,feiern:1.5,beten:.75,tuefteln:2.5,werben:1}[b.k];
  n.act={k:b.k,s:b.s,why:b.why,x:b.x||0,da:0,rest:Math.round(dauer*TPH)}}
 
 /* ---------- Wirkung einer abgeschlossenen Handlung ---------- */
-const preis=w=>klemm(1+3*(1-w.kasse/600),.4,5);
-function zahle(w,n,p){if(n.taler>=p){n.taler-=p;w.kasse+=p;return true}return false}
 function fertig(w,n){const A=n.act,q=n.need,g=n.gene,L=w.lager,S=SPOTS[A.s],ort=S.o;
  switch(A.k){
- case'essen':{let m=Math.min(L.brot,alter(w,n)<6?.6:1);const bei=L.fleisch>1?'fleisch':L.milch>1?'milch':'';if(bei&&m>.3){m*=.62;L[bei]=Math.max(0,L[bei]-.3);q.freude=klemm(q.freude+.04)}
-  if(m>.3){L.brot-=m;if(alter(w,n)>=16&&!zahle(w,n,preis(w)*(zg(n,'reich')?.5:1)))q.freude=klemm(q.freude-.06);q.satt=klemm(q.satt+.72);q.kontakt=klemm(q.kontakt+.06)}
-  else if(L.korn>1){L.korn-=1;q.satt=klemm(q.satt+.4);q.freude=klemm(q.freude-.05)}
-  else{q.satt=klemm(q.satt+.07);if(R(w)<.2)merke(w,n,'Stand vor leeren Regalen',-.4);fx(n,'wut')}break}
+ case'essen':essen(w,n,ort);break;
+ case'einkaufen':n.kauft=w.t;if(!einkaufen(w,n))q.freude=klemm(q.freude-.02);break;
  case'haft':q.satt=Math.max(q.satt,.55);q.wach=klemm(q.wach+.3);q.freude=klemm(q.freude-.08);if(!(n.haft>w.t)){n.haft=0;merke(w,n,'Kam aus dem Arrest frei',.2)}break;
- case'theater':if(alter(w,n)>=16)zahle(w,n,1.5);q.freude=klemm(q.freude+.55);q.kontakt=klemm(q.kontakt+.15);break;
- case'laterne':{if(alter(w,n)<ERW)break;const l=w.npc.filter(m=>m.job==='gewerbe');if(!l.length||n.taler<5)break;const b=hat(w,'gewerbe_regeln')?1.5:.5;n.taler-=5;w.kasse+=b;wahl(w,l).taler+=5-b;q.freude=klemm(q.freude+.35);if(R(w)<(hat(w,'gewerbe_regeln')?.01:.03))anstecken(w,n,1);const p=n.partner&&N(w,n.partner);if(p&&R(w)<.12){p.rel[n.id]=n.rel[p.id]=+klemm((p.rel[n.id]||0)-.3,-1,1).toFixed(3);merke(w,p,`${n.name} hat das Vertrauen verletzt`,-.5)}break}
+ case'theater':{const z=versorger(w,n);if(z)dienst(w,z,z===n?1.5:.7,'kuenstler')}q.freude=klemm(q.freude+.55);q.kontakt=klemm(q.kontakt+.15);break;
+ case'laterne':{if(alter(w,n)<ERW)break;const l=w.npc.filter(m=>m.job==='gewerbe');if(!l.length||n.taler<5)break;const b=hat(w,'gewerbe_regeln')?1.5:.5;aus(n,5,'Vergnügen');w.kasse+=b;ein(wahl(w,l),5-b,'Verkauf');q.freude=klemm(q.freude+.35);if(R(w)<(hat(w,'gewerbe_regeln')?.01:.03))anstecken(w,n,1);const p=n.partner&&N(w,n.partner);if(p&&R(w)<.12){p.rel[n.id]=n.rel[p.id]=+klemm((p.rel[n.id]||0)-.3,-1,1).toFixed(3);merke(w,p,`${n.name} hat das Vertrauen verletzt`,-.5)}break}
  case'stehlen':case'raechen':case'heimlich':lasterTat(w,n,A);break;
  case'sammeln':q.satt=klemm(q.satt+.3+.1*g.robust);L.korn+=.3;break;
  case'schlafen':q.wach=klemm(q.wach+.48);if(!n.krank)n.hp=klemm(n.hp+.05);break;
- case'heilen':{const t=w.npc.filter(x=>x.job==='heiler');if(L.medizin>=1&&t.length){L.medizin--;n.hp=klemm(n.hp+.12+.12*anteil(t,'tinktur'));if(n.krank)n.krank=Math.max(0,n.krank-.5-1.0*anteil(t,'tinktur'));if(!n.krank)n.immun=w.t+TPD*40}else{n.hp=klemm(n.hp+.05);q.freude=klemm(q.freude-.05)}break}
+ case'heilen':{const t=w.npc.filter(x=>x.job==='heiler');if(L.medizin>=1&&t.length){{const z=versorger(w,n);if(!z||!kaufe(w,z,'medizin',1,'Heilung')){L.medizin--;dorfkauf(w,'medizin',1)}}n.hp=klemm(n.hp+.12+.12*anteil(t,'tinktur'));if(n.krank)n.krank=Math.max(0,n.krank-.5-1.0*anteil(t,'tinktur'));if(!n.krank)n.immun=w.t+TPD*40}else{n.hp=klemm(n.hp+.05);q.freude=klemm(q.freude-.05)}break}
  case'lernen':{q.sinn=klemm(q.sinn+.2);q.kontakt=klemm(q.kontakt+.2);const t=w.npc.filter(x=>x.job==='lehrer');if(t.length){lehre(w,wahl(w,t),n,.12);if(w.archiv)lehre(w,{know:w.archiv},n,.1)}const m=wahl(w,w.npc);if(m!==n&&Math.abs(alter(w,m)-alter(w,n))<5)begegnung(w,n,m);break}
  case'spielen':case'plaudern':{q.freude=klemm(q.freude+(A.k==='spielen'?.4:.08));const l=w.npc.filter(m=>m!==n&&!m.innen&&m.act&&m.act.da&&Math.abs(m.x-n.x)+Math.abs(m.y-n.y)<9&&m.act.k!=='arbeiten');if(l.length)begegnung(w,n,wahl(w,l));else q.kontakt=klemm(q.kontakt+.08);break}
- case'feiern':{zahle(w,n,2);q.freude=klemm(q.freude+.45);const l=w.npc.filter(m=>m!==n&&m.act&&m.act.da&&m.act.s===A.s);if(l.length)begegnung(w,n,wahl(w,l));break}
+ case'feiern':{dienst(w,n,2,'wirt');q.freude=klemm(q.freude+.45);const l=w.npc.filter(m=>m!==n&&m.act&&m.act.da&&m.act.s===A.s);if(l.length)begegnung(w,n,wahl(w,l));break}
  case'werben':{const m=N(w,A.x);if(m){if(Math.abs(m.x-n.x)+Math.abs(m.y-n.y)<9||R(w)<.4)begegnung(w,n,m,1);else q.freude=klemm(q.freude-.03)}break}
- case'beten':{n.gebet=w.t;const zz=zielVon(n,'gebete');if(zz)zz.n=(zz.n||0)+1;}q.sinn=klemm(q.sinn+.2);n.glaube=klemm(n.glaube+.012);w.mana=Math.min(100,w.mana+.9*n.glaube);fx(n,'gebet');break;
+ case'beten':{n.gebet=w.t;const zz=zielVon(n,'gebete');if(zz)zz.n=(zz.n||0)+1;}q.sinn=klemm(q.sinn+.2);n.glaube=klemm(n.glaube+.012);w.mana=Math.min(100,w.mana+.9*n.glaube);fx(n,'gebet');if(S.o===tuer('tempel')&&n.taler>12)dienst(w,n,.4,'priester');break;
  case'versuchen':versuche(w,n);break;
  case'verweilen':{const zz=zielVon(n,'zeit');if(zz&&ortSpot(zz.o)===ort)zz.n=(zz.n||0)+1;q.sinn=klemm(q.sinn+.2);q.freude=klemm(q.freude+.1);break}
  case'helfen':{const zz=zielVon(n,'vorrat');if(zz&&GUT[zz.g]){const eig=n.job;n.job=GUT[zz.g][1];n.skill[n.job]??=.1;arbeit(w,n,2.5);n.job=eig}break}
@@ -263,37 +260,36 @@ function fertig(w,n){const A=n.act,q=n.need,g=n.gene,L=w.lager,S=SPOTS[A.s],ort=
  case'arbeiten':arbeit(w,n,2.5)}
  n.act=null}
 function arbeit(w,n,h){const j=n.job,L=w.lager,q=n.need,s=n.skill[j]||0;if(!j)return;
- const team=w.npc.filter(x=>x.job===j),werker=w.npc.filter(x=>x.job).length||1,erz=(.75+.45*Math.min(1,L.werk/(werker*.6)))*(.7+.6*s)*(.7+.3*n.hp)*(n.segen>w.t?1.3:1)*(1-last_(w,'traege')*.4)*h,B=k=>1+bonus(w,k),ST=a=>1+.15*(Math.max(1,stufe(a))-1);
+ const team=w.npc.filter(x=>x.job===j),erz=(.75+.45*(n.hab?n.hab.wz:.5))*(.7+.6*s)*(.7+.3*n.hp)*(n.segen>w.t?1.3:1)*(1-last_(w,'traege')*.4)*h,B=k=>1+bonus(w,k),ST=a=>1+.15*(Math.max(1,stufe(a))-1);
  q.sinn=klemm(q.sinn+.18);q.wach=klemm(q.wach-.05);n.skill[j]=klemm(s+.0035*(.5+n.gene.fleiss)*(1.05-s)*h);
- const lohn=n.dienst>w.t?0:Math.min(w.kasse,1*h*(.8+.4*s)*(1+.35*zg(n,'reich')));w.kasse-=lohn;n.taler+=lohn;L.werk=Math.max(0,L.werk-.012*h);
- if(j==='bauer'){const f=[.95,1.3,1.75,.3][saison(w)]*(w.regen>w.t?1.6:1)*(wirkt(w,'ernte')?1.15:1)*(w.duerre>w.t?.35:1)*(1+.35*anteil(team,'felder')+.5*anteil(team,'pflug'));L.korn+=.92*erz*f*B('ernte')*ST('hof')}
- if(j==='baecker'){const mu=anteil(team,'muehle'),m=Math.min(L.korn,3*erz*(1+.6*mu)*B('brot')*ST('baeckerei'),Math.max(0,w.npc.length*6-L.brot));L.korn-=m;L.brot+=m*(1+.25*mu);L.holz=Math.max(0,L.holz-m*.03)}
- if(j==='holz'){const m=1.75*erz*(1+.6*anteil(team,'gatter'))*B('holz')*ST('saege')*klemm(w.wald*1.6,.15,1)*(hat(w,'waldschutz')?.6:1);L.holz+=m;w.wald=Math.max(.01,w.wald-m/WALDK(w))}
- if(j==='stein'&&alle('steinhuette').length)L.stein+=1.1*erz*B('stein')*ST('steinhuette');
- if(j==='berg'&&w.erzRest>0){const m=Math.min(w.erzRest,.7*erz*B('erz')*ST('mine'));w.erzRest-=m;L.erz+=m;if(w.erzRest<=0)chronik(w,'Die Erzader ist erschöpft.',3);if(R(w)<.01)n.hp=klemm(n.hp-.25,.05)}
- if(j==='hirte'){L.milch+=.35*erz*B('vieh')*Math.min(1,w.vieh.kuh/8);L.wolle+=.2*erz*B('vieh')*Math.min(1,w.vieh.schaf/8)}
- if(j==='weber'){const m=Math.min(L.wolle,.6*erz*ST('weberei'));L.wolle-=m;L.tuch+=m*1.5}
- if(j==='haendler'){verkauf(w,erz*1.6*B('handel')*ST('markt'));if(L.brot+L.korn<w.npc.length&&w.kasse>20){w.kasse-=4;L.korn+=9}}
+ lohnAus(w,n,h,s);
+ if(j==='bauer'){const f=[.95,1.3,1.75,.3][saison(w)]*(w.regen>w.t?1.6:1)*(wirkt(w,'ernte')?1.15:1)*(w.duerre>w.t?.35:1)*(1+.35*anteil(team,'felder')+.5*anteil(team,'pflug'));liefere(w,n,'korn',.92*erz*f*B('ernte')*ST('hof'))}
+ if(j==='baecker'){const mu=anteil(team,'muehle'),m=Math.min(L.korn,3*erz*(1+.6*mu)*B('brot')*ST('baeckerei'),Math.max(0,w.npc.length*6-L.brot));rohstoff(w,n,'korn',m);liefere(w,n,'brot',m*(1+.25*mu));L.holz=Math.max(0,L.holz-m*.03)}
+ if(j==='holz'){const m=1.75*erz*(1+.6*anteil(team,'gatter'))*B('holz')*ST('saege')*klemm(w.wald*1.6,.15,1)*(hat(w,'waldschutz')?.6:1);liefere(w,n,'holz',m);w.wald=Math.max(.01,w.wald-m/WALDK(w))}
+ if(j==='stein'&&alle('steinhuette').length)liefere(w,n,'stein',1.1*erz*B('stein')*ST('steinhuette'));
+ if(j==='berg'&&w.erzRest>0){const m=Math.min(w.erzRest,.7*erz*B('erz')*ST('mine'));w.erzRest-=m;liefere(w,n,'erz',m);if(w.erzRest<=0)chronik(w,'Die Erzader ist erschöpft.',3);if(R(w)<.01)n.hp=klemm(n.hp-.25,.05)}
+ if(j==='hirte'){liefere(w,n,'milch',.7*erz*B('vieh')*Math.min(1,w.vieh.kuh/8));liefere(w,n,'wolle',.2*erz*B('vieh')*Math.min(1,w.vieh.schaf/8))}
+ if(j==='weber'){const m=Math.min(L.wolle,.6*erz*ST('weberei'));rohstoff(w,n,'wolle',m);liefere(w,n,'tuch',m*1.5)}
+ if(j==='haendler'){if(L.brot+L.korn<w.npc.length&&w.kasse>20){w.kasse-=4;L.korn+=9}}
  if(j==='priester'){w.mana=Math.min(100,w.mana+.35*h);for(let i=0;i<2;i++){const m=wahl(w,w.npc);m.glaube=klemm(m.glaube+.015*ST('tempel'))}}
  if(j==='bau'){const g=baustelle();if(g){g.p+=erz*1.5*B('bau')/g.soll;if(g.p>=1)fertigBauen(w,g)}}
  if(last_(w,'unfall')>.02&&R(w)<last_(w,'unfall')*.02)n.hp=klemm(n.hp-.2,.05);
- if(j==='schmied'&&L.holz>2){L.holz-=.4*h;const e=L.erz>1;if(e)L.erz-=.3*h;L.werk+=.17*erz*(e?1.7:1)*(1+.6*anteil(team,'balg'))*B('werk')*ST('schmiede')}
+ if(j==='schmied'&&L.holz>2){rohstoff(w,n,'holz',.4*h);const e=L.erz>1;if(e)rohstoff(w,n,'erz',.3*h);liefere(w,n,'werk',(L.werk<w.npc.length*.7?1:.3)*.17*erz*(e?1.7:1)*(1+.6*anteil(team,'balg'))*B('werk')*ST('schmiede'))}
  {const b=berufVon(w,j);if(b)arbeitNeu(w,n,b,erz,h)}
- if(j==='heiler')L.medizin=Math.min(20+10*stufe('heiler'),L.medizin+.12*erz*ST('heiler'));
+ if(j==='heiler')liefere(w,n,'medizin',Math.min(.12*erz*ST('heiler'),Math.max(0,20+10*stufe('heiler')-L.medizin)));
+ nebenher(w,n,erz);
  if(j==='tueftler'){tuefteln(w,n,h*1.0)}else if(R(w)<.25*n.gene.neugier)tuefteln(w,n,h*.6);
  const k=wahl(w,team);if(k&&k!==n){lehre(w,k,n,.14);if(R(w)<.3)begegnung(w,n,k)}}
 
 /* ---------- Tageswechsel ---------- */
 function stirb(w,n,grund){w.npc.splice(w.npc.indexOf(n),1);delete w.idx[n.id];w.stat.tot++;(w.stat.grund??={})[grund]=(w.stat.grund[grund]||0)+1;const al=alter(w,n);w.stat.alt.push(Math.round(al));if(w.stat.alt.length>60)w.stat.alt.shift();
- if(n.home!==undefined&&hat(w,'erbsteuer')){w.kasse+=n.taler*.25;n.taler*=.75}const e=n.kinder.map(k=>N(w,k)).filter(Boolean),p=n.partner&&N(w,n.partner),l=p?[p]:e;if(n.fav){w.gedenk.push({name:n.name+(n.titel?', '+n.titel:''),von:Math.floor(n.born/TPY)+1,bis:jahr(w),alter:Math.floor(al),beruf:beruf(n,w),grund,erf:n.erf,kinder:n.kinder.length});if(w.gedenk.length>30)w.gedenk.shift();w.favTot={t:w.t,name:n.name,kinder:n.kinder.filter(k=>N(w,k)&&!N(w,k).fav).slice(0,4)}}if(l.length)for(const x of l)x.taler+=n.taler/l.length;else w.kasse+=n.taler;
+ if(n.home!==undefined&&hat(w,'erbsteuer')){w.kasse+=n.taler*.25;n.taler*=.75}const e=n.kinder.map(k=>N(w,k)).filter(Boolean),p=n.partner&&N(w,n.partner),l=p?[p]:e;if(n.fav){w.gedenk.push({name:n.name+(n.titel?', '+n.titel:''),von:Math.floor(n.born/TPY)+1,bis:jahr(w),alter:Math.floor(al),beruf:beruf(n,w),grund,erf:n.erf,kinder:n.kinder.length});if(w.gedenk.length>30)w.gedenk.shift();w.favTot={t:w.t,name:n.name,kinder:n.kinder.filter(k=>N(w,k)&&!N(w,k).fav).slice(0,4)}}if(l.length&&n.hab){const x=l[0],h=habe(w,x);h.sm+=n.hab.sm;h.mb=Math.max(h.mb,n.hab.mb)}if(l.length)for(const x of l)x.taler+=n.taler/l.length;else w.kasse+=n.taler;
  if(p)p.partner=null;for(const m of w.npc){const v=m.rel[n.id]||0;if(m===p||e.includes(m)||n.eltern.includes(m.id)||v>.6){merke(w,m,'Verlor '+n.name,m===p||e.includes(m)||n.eltern.includes(m.id)?-.9:-.5);m.need.freude=klemm(m.need.freude-.4);if(grund!=='Altersschwäche')m.glaube=klemm(m.glaube-.06)}delete m.rel[n.id]}
  chronik(w,grund==='verbannt'?`${n.name} muss das Dorf für immer verlassen.`:`${n.name} stirbt mit ${Math.floor(al)} Jahren (${grund}).`,grund==='verbannt'?2:1,[n]);fx(n,'tod')}
 function waisen(w){for(const n of w.npc)if(alter(w,n)<16&&!w.npc.some(m=>m.home===n.home&&alter(w,m)>=16)){const p=n.eltern.map(e=>N(w,e)).find(Boolean)||wahl(w,w.npc.filter(m=>alter(w,m)>=18));if(p){n.home=p.home;if(!n.eltern.includes(p.id)){n.rel[p.id]=p.rel[n.id]=.4;chronik(w,`${p.name} nimmt das Waisenkind ${n.name} auf.`)}}}}
-// Fahrende Haendler kaufen Ueberschuesse. So waechst die Geldmenge mit dem Dorf, aber nicht unbegrenzt.
-function verkauf(w,t){let g=w.kasse;for(const n of w.npc)g+=n.taler;w.kasse+=Math.max(0,Math.min(t,w.npc.length*70-g))}
 function tag(w){const L=w.lager,s=saison(w),d=w.t/TPD|0;
- const sp=.06*(1-.8*anteil(w.npc.filter(n=>n.job==='bauer'),'speicher'));const LF=lagerF()*(1+bonus(w,'lager')),silo=(120+w.npc.length*2+500*anteil(w.npc.filter(n=>n.job==='bauer'),'speicher'))*LF;w.silo=Math.round(silo);if(L.korn>silo){const zuviel=(L.korn-silo)*.7;L.korn-=zuviel;verkauf(w,zuviel*.6)}L.korn*=1-sp;L.brot*=1-sp*1.3;if(L.holz>400*LF){verkauf(w,(L.holz-400*LF)*.4);L.holz=400*LF}if(L.werk>60*LF){verkauf(w,(L.werk-60*LF)*2);L.werk=60*LF}natur(w);tagErf(w);tagRecht(w);planBau(w);tagBerufe(w);
- const heiz=[.25,0,.35,1][s]*w.npc.length*(1-.5*anteil(w.npc,'ofen'))*(1-bonus(w,'waerme')*.6)*(L.tuch>w.npc.length*.2?.85:1);const kalt=heiz>0&&L.holz<heiz;L.holz=Math.max(0,L.holz-heiz);L.holz*=.995;
+ const sp=.06*(1-.8*anteil(w.npc.filter(n=>n.job==='bauer'),'speicher'));const LF=lagerF()*(1+bonus(w,'lager')),silo=(120+w.npc.length*2+500*anteil(w.npc.filter(n=>n.job==='bauer'),'speicher'))*LF;w.silo=Math.round(silo);if(L.korn>silo){const zuviel=(L.korn-silo)*.7;L.korn-=zuviel}L.korn*=1-sp;L.brot*=1-sp*1.3;L.holz=Math.min(L.holz,400*LF);L.werk=Math.min(L.werk,60*LF);natur(w);tagMarkt(w);tagErf(w);tagRecht(w);planBau(w);tagBerufe(w);
+ const heiz=[.25,0,.35,1][s]*w.npc.length*(1-.5*anteil(w.npc,'ofen'))*(1-bonus(w,'waerme')*.6)*(1-.2*w.npc.reduce((x,n)=>x+(n.hab?n.hab.kl:0),0)/w.npc.length);const kalt=heiz>0&&L.holz<heiz;heizkosten(w,Math.min(L.holz,heiz));L.holz=Math.max(0,L.holz-heiz);L.holz*=.995;
  if(kalt&&s===3)chronik(w,'Das Brennholz ist aus. Die Häuser bleiben kalt.',2);
  if(s===1&&R(w)<.13&&w.regen<w.t){w.duerre=w.t+TPD*2;chronik(w,'Dürre! Das Korn verdorrt auf den Feldern.',3)}
  const hungrig=w.npc.filter(n=>n.need.satt<.12).length;
@@ -338,7 +334,7 @@ function tick(w){if(kartenWelt!==w)nutzeKarte(w);w.t++;const nacht=stunde(w)<6||
   n.innen=false;const f=weg(A.s);let p=I(n.x,n.y);const oben=(n.id+w.t)&1;
   for(let s=f[p]>50?2:1;s>0;s--){let b=f[p],q_=p;if(oben){if(f[p+1]<b){b=f[p+1];q_=p+1}if(f[p-1]<b){b=f[p-1];q_=p-1}if(f[p+W]<b){b=f[p+W];q_=p+W}if(f[p-W]<b)q_=p-W}else{if(f[p+W]<b){b=f[p+W];q_=p+W}if(f[p-W]<b){b=f[p-W];q_=p-W}if(f[p+1]<b){b=f[p+1];q_=p+1}if(f[p-1]<b)q_=p-1}p=q_}
   const nx=p%W,ny=p/W|0;n.dir=nx<n.x?2:nx>n.x?3:ny<n.y?1:0;n.x=nx;n.y=ny}
- if(w.t%10===0)dingTick(w);if(w.t%TPD===0)tag(w)}
+ if(w.t%10===0)dingTick(w);if(w.t%TPD===KAR_AN)karawane(w);if(w.t%TPD===0)tag(w)}
 
 /* ---------- Gotteskraefte ---------- */
 const KRAFT=[{k:'regen',n:'Regen',c:20,t:'Zwei Tage gute Ernte. Bei nassem Boden droht Flut.'},{k:'segen',n:'Segen',c:10,ziel:1,t:'Heilt, schützt und macht fruchtbar.'},{k:'insp',n:'Einfall',c:15,ziel:1,t:'Beschleunigt eine Idee stark.'},{k:'traum',n:'Traum',c:10,ziel:1,t:'Pflanzt ein neues Lebensziel.'},{k:'seuche',n:'Seuche',c:25,ziel:1,t:'Steckt eine Person schwer an.'}];
@@ -362,7 +358,7 @@ function hebeAn(d){ // alte Spielstaende auf die grosse Karte setzen
   if(d.v===2){Object.assign(d,neueFelder(),{geb:kernGeb()});Object.assign(d.lager,LAGERNEU);for(const n of d.npc){n.x+=OX;n.y+=OY;n.px=n.x;n.py=n.y;n.act=null;for(const k of MAKEL)n.gene[k]=klemm(.36+gauss(d)*.32,.05,.95);if(!SPOTS[n.home])n.home=0}
    for(const x of d.dinge){for(const k of['x','hx','px'])x[k]+=OX;for(const k of['y','hy','py'])x[k]+=OY;x.ziel=null;let bd=1e9;SPOTS.forEach((s,i)=>{const q=Math.abs(s.x-x.hx)+Math.abs(s.y-x.hy);if(s.g<0&&s.geb==='kern'&&q<bd){bd=q;x.spot=i}})}
    for(const h of d.hist)for(const k of MAKEL)h[k]=.36;d.v=3}
-  return d}
+  hebeMarkt(d);return d}
 function ladeWelt(d){const vorher=kartenWelt;try{if(!d||![1,2,3].includes(d.v)||!Array.isArray(d.npc)||!d.npc.length||d.npc.length>300)return null;d=hebeAn(sauber(d));
   if(!Array.isArray(d.dinge)||d.dinge.some(x=>!FORM[x.art]||!FORM[x.art][x.form]||!Array.isArray(x.zug)||!SPOTS[x.spot]||![x.x,x.y,x.hx,x.hy].every(Number.isFinite)))return null;
   if(!Array.isArray(d.geb)||!d.geb.length||d.geb.some(g=>!PLATZ[g.i]||![1,2,3].includes(g.st)||typeof g.art!=='string'||typeof g.name!=='string'))return null;for(const g of d.geb)Object.assign(g,{x:PLATZ[g.i].x,y:PLATZ[g.i].y,w:PLATZ[g.i].w,h:PLATZ[g.i].h});
@@ -406,4 +402,4 @@ function forme(w,n,e){const was=[];
   const G=MENGE[z.k],x={k:z.k,seit:z.seit??w.t,vor:z.vor??n.erf,gott:1};if(G)x.m=klemm(Math.round(z.m)||G[1],G[2],G[3]);if(z.k==='beruf')x.j=z.j;if(z.k==='heirat')x.p=z.p;neu.push(x)}
  if(bild(neu)!==bild(n.ziele)){n.ziele=neu;was.push('Lebensziele')}else n.ziele=n.ziele.filter(z=>z.k==='eigen'||ok.includes(z.k));
  if(was.length){chronik(w,`Schöpfung: ${n.name} wurde verändert (${was.join(', ')}).`,2);n.act=null;fx(n,'stern')}return was}
-if(typeof module!=='undefined')module.exports={gruendeBeruf,planLuecken,flickePlan,planVerbunden,STELLE,ERTRAG,JOBS,GL:()=>GL,PLATZ,TYP,GEBIET,BEREICH,WK,PK,GES,RECHT,bauHindernis,wuensche,betten,schalteGewerbe,abreissen,baue,freiePlaetze,erfinde,erzeugeIdee,pruefeErf,erfWirkung,jahr,gen,zeitalter,boden,W,H,nutzeKarte,hat,pruefeEigen,pruefeTeil,FORM,ZUG,WIRK,TEIL,ORTE,GUT,JOBSF,GENNAME,N,sauber,beruf,verwandt,erlaubteTeile,pruefeErg,zmenge,ladeWelt,forme,alterGrenzen,ziel,hindernis,zielText,ZIELE,NEEDS,neueWelt,tick,TPY,TPD,TECH,GENE,alter,wirke,SPOTS,weg,frei,I,reindex,anteil,stimmung,setFx:f=>fx=f};
+if(typeof module!=='undefined')module.exports={WARE,warenVon,warenName,geldmenge,preisVon,gruendeBeruf,planLuecken,flickePlan,planVerbunden,STELLE,ERTRAG,JOBS,GL:()=>GL,PLATZ,TYP,GEBIET,BEREICH,WK,PK,GES,RECHT,bauHindernis,wuensche,betten,schalteGewerbe,abreissen,baue,freiePlaetze,erfinde,erzeugeIdee,pruefeErf,erfWirkung,jahr,gen,zeitalter,boden,W,H,nutzeKarte,hat,pruefeEigen,pruefeTeil,FORM,ZUG,WIRK,TEIL,ORTE,GUT,JOBSF,GENNAME,N,sauber,beruf,verwandt,erlaubteTeile,pruefeErg,zmenge,ladeWelt,forme,alterGrenzen,ziel,hindernis,zielText,ZIELE,NEEDS,neueWelt,tick,TPY,TPD,TECH,GENE,alter,wirke,SPOTS,weg,frei,I,reindex,anteil,stimmung,setFx:f=>fx=f};

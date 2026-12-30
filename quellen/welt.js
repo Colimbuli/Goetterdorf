@@ -27,7 +27,7 @@ const kosten=(w,a,st=1)=>{const T=typ(w,a),f=st>1?.7+.5*st:1;return{holz:Math.ro
 const LN={holz:'Holz',stein:'Stein',werk:'Werkzeug',taler:'Taler',erz:'Erz'};
 const fehlt=(w,k)=>Object.keys(k).filter(x=>(x==='taler'?w.kasse:w.lager[x]||0)<k[x]).map(x=>`${Math.ceil(k[x]-(x==='taler'?w.kasse:w.lager[x]||0))} ${LN[x]}`);
 const kostenText=k=>Object.keys(k).filter(x=>k[x]).map(x=>`${k[x]} ${LN[x]}`).join(', ');
-function bezahle(w,k){for(const x in k)if(x==='taler'){w.kasse-=k[x];w.baugeld=(w.baugeld||0)+k[x]}else w.lager[x]-=k[x]}
+function bezahle(w,k){for(const x in k)if(x==='taler'){w.kasse-=k[x];w.baugeld=(w.baugeld||0)+k[x]}else{w.lager[x]-=k[x];dorfkauf(w,x,k[x])}}
 const freiePlaetze=(w,a)=>PLATZ.filter(p=>!GEB[p.i]&&w.offen[p.geb]&&(!typ(w,a).geb||p.geb===typ(w,a).geb||typ(w,a).geb==='west'));
 function hausName(){let k=1;const s=new Set(GL.map(g=>g.name));while(s.has('Haus '+k))k++;return'Haus '+k}
 function baue(w,i,a){const p=PLATZ[i],T=typ(w,a),g={i,art:a,x:p.x,y:p.y,w:p.w,h:p.h,name:a==='haus'?hausName():T.n,st:1,fertig:0,p:0,soll:T.a,seit:w.t};w.geb.push(g);nutzeKarte(w);return g}
@@ -77,7 +77,7 @@ function natur(w){const L=w.lager,V=w.vieh,p=w.npc.length,s=saison(w);
   if(s===3){const fu=ges*.12;if(L.korn>fu)L.korn-=fu;else{V.schaf*=.93;V.kuh*=.93}}
   if(ges>pl*.6){const x=ges*.035;V.schaf-=x*V.schaf/ges;V.kuh-=x*V.kuh/ges;L.fleisch+=x*7}
   if(R(w)<.004){V.schaf*=.6;V.kuh*=.6;chronik(w,'Eine Viehseuche rafft viele Tiere dahin.',3)}}
- unterhalt(w);unglueck(w);const F=lagerF();L.fleisch=Math.min(80*F,L.fleisch*.93);L.milch=Math.min(80*F,L.milch*(alle('kaeserei').length?.97:.8));L.wolle=Math.min(80*F,L.wolle);L.tuch=Math.min(80*F,Math.max(0,L.tuch-p*.02));L.stein=Math.min(260*F,L.stein);L.erz=Math.min(140*F,L.erz);
+ unterhalt(w);unglueck(w);const F=lagerF();L.fleisch=Math.min(80*F,L.fleisch*.93);L.milch=Math.min(80*F,L.milch*(alle('kaeserei').length?.97:.8));L.wolle=Math.min(80*F,L.wolle);L.tuch=Math.min(80*F,L.tuch);L.stein=Math.min(260*F,L.stein);L.erz=Math.min(140*F,L.erz);
  if(w.erzRest<=0&&R(w)<.012){w.erzRest=1500+R(w)*1500;chronik(w,'Im Erzberg wird eine neue Ader gefunden.',3)}}
 
 // Gebaeude brauchen Pflege. Fehlt das Material, verfallen sie.

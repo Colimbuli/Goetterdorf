@@ -1,0 +1,8 @@
+// Langzeitlauf der Wirtschaft: node tests/markt.js [Jahre] [Doerfer]
+const S=require('../aus/sim_all.js');const J=+process.argv[2]||160,N=+process.argv[3]||3;
+for(let s=1;s<=N;s++){const w=S.neueWelt(s*777);let mn=999,mx=0,hun=0;const t0=Date.now();
+ for(let y=1;y<=J;y++){for(let i=0;i<S.TPY;i++){S.tick(w)}mn=Math.min(mn,w.npc.length);mx=Math.max(mx,w.npc.length);hun+=w.npc.filter(n=>n.need.satt<.12).length;
+  for(const n of w.npc)if(!(n.taler>=-1e-6))throw Error('Taler '+n.name+' '+n.taler);if(!(w.kasse>=-1))throw Error('Kasse '+w.kasse+' Jahr '+y);for(const k in w.lager)if(!(w.lager[k]>=-1e-6))throw Error(k+' '+w.lager[k]);
+  if([5,20,60,J].includes(y)){const t=w.npc.filter(n=>S.alter(w,n)>=16).map(n=>n.taler).sort((a,b)=>a-b),q=p=>Math.round(t[Math.floor(p*(t.length-1))]),M=w.markt;console.log(`#${s} J${y} Pop ${w.npc.length} Taler ${q(.1)}/${q(.5)}/${q(.9)}/${q(1)} je Kopf ${Math.round(S.geldmenge(w)/w.npc.length)} Kasse ${Math.round(w.kasse)} Geb ${M.geb.toFixed(2)} arm ${M.armL} Umsatz ${M.umsatzL} Ein ${M.einfuhrL} Aus ${M.ausfuhrL}`);
+   console.log('   Preis',Object.keys(S.WARE).map(k=>k+' '+M.p[k].toFixed(1)+'('+Math.round(w.lager[k])+')').join(' '));console.log('   verd',JSON.stringify(M.verd),'verkauft',Object.entries(M.vkL).filter(e=>e[0][0]==='e'&&+e[0].slice(1)||['tuch','werk','moebel','schmuck','kaese','gewuerz'].includes(e[0])).map(([k,v])=>S.warenName(w,k)+' '+v).join(', '))}}
+ console.log(`#${s} Pop ${mn}-${mx}, hungrig je Jahr ${(hun/J).toFixed(1)}, ${((Date.now()-t0)/J).toFixed(0)} ms/Jahr, Tod ${JSON.stringify(w.stat.grund)}, Erf ${w.stat.erf}, Berufe ${JSON.stringify(w.npc.reduce((o,n)=>(o[n.job]=(o[n.job]||0)+1,o),{}))}`)}

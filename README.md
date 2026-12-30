@@ -21,6 +21,7 @@ Danach lädt Perchance das Spiel bei jedem Öffnen aus `goetterdorf.js`. Nach ei
 | `quellen/recht.js` | Gesetze, Rat, Steuern |
 | `quellen/sim.js` | Bewohner, Bedürfnisse, Entscheidungen, Spielstände |
 | `quellen/ziele.js` | Frei erfundene Lebensziele und neue Berufe |
+| `quellen/markt.js` | Waren, Preise, Konsum, Karawane, Kassenbuch |
 | `quellen/ki.js` | Anfragen an die KI und Anbieter |
 | `quellen/farben.js` | Farben je Material, Jahreszeit und Nacht, klassische Ansicht |
 | `quellen/wesen.js` | Bilder für Wesen und Bauwerke |
@@ -34,6 +35,7 @@ Danach lädt Perchance das Spiel bei jedem Öffnen aus `goetterdorf.js`. Nach ei
 python3 bau.py
 node tests/langzeit.js 200 4
 node tests/ziele.js
+node tests/markt.js 160 2
 ```
 
 `goetterdorf.js` wird von `bau.py` erzeugt. Änderungen gehören nach `quellen/`. Schlüssel und Spielstände liegen nur im Browser, nie in diesem Repo.

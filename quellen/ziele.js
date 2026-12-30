@@ -21,8 +21,8 @@ const berufVon=(w,j)=>(w.berufe||[]).find(b=>b.id===j);
 function findeBeruf(name){return Object.keys(JOBZ).find(k=>falten(JOBS[k])===falten(name)||falten(JOBSF[k])===falten(name))}
 function gruendeBeruf(w,n,e){const da=findeBeruf(e.m)||findeBeruf(e.f);if(da)return da;if(w.berufe.length>=14){const alt=w.berufe.find(b=>!w.npc.some(m=>m.job===b.id));if(!alt)return null;w.berufe.splice(w.berufe.indexOf(alt),1)}
  const b={id:'x'+(++w.lfd),m:e.m,f:e.f,o:e.o,e:e.e,g:e.g||'fleiss',von:n.name,seit:w.t};w.berufe.push(b);ladeBerufe(w);chronik(w,`Ein neuer Beruf entsteht: ${n.sex==='f'?b.f:b.m}. ${n.name} ist die erste Person, die ihn ausübt.`,3,[n]);return b.id}
-function arbeitNeu(w,n,b,erz,h){const L=w.lager;if(EMENGE[b.e]!==undefined){L[b.e]+=EMENGE[b.e]*erz;return}
- if(b.e==='freude')for(let i=0;i<3;i++){const m=wahl(w,w.npc);m.need.freude=klemm(m.need.freude+.12)}else if(b.e==='glaube'){w.mana=Math.min(100,w.mana+.2*h);const m=wahl(w,w.npc);m.glaube=klemm(m.glaube+.02)}else if(b.e==='wissen')tuefteln(w,n,h);else verkauf(w,erz*1.5)}
+function arbeitNeu(w,n,b,erz,h){const L=w.lager;if(EMENGE[b.e]!==undefined){liefere(w,n,b.e,EMENGE[b.e]*erz);return}
+ if(b.e==='freude')for(let i=0;i<3;i++){const m=wahl(w,w.npc);m.need.freude=klemm(m.need.freude+.12);if(m!==n&&m.taler>8&&alter(w,m)>=16)ein(n,gebuehr(w,aus(m,.8,'Vergnügen')),'Verkauf')}else if(b.e==='glaube'){w.mana=Math.min(100,w.mana+.2*h);const m=wahl(w,w.npc);m.glaube=klemm(m.glaube+.02);if(m!==n&&m.taler>8&&alter(w,m)>=16)ein(n,aus(m,.7,'Spenden'),'Verkauf')}else if(b.e==='wissen')tuefteln(w,n,h);else{const m=wahl(w,w.npc);if(m!==n&&m.taler>10&&alter(w,m)>=16)ein(n,gebuehr(w,aus(m,1.6,'Einkäufe')),'Verkauf')}}
 function tagBerufe(w){for(const b of[...w.berufe])if(!w.npc.some(n=>n.job===b.id||n.spaeter===b.id||(n.skill[b.id]||0)>.15)){w.berufe.splice(w.berufe.indexOf(b),1);ladeBerufe(w);chronik(w,`Niemand kennt mehr den Beruf ${b.m}. Er ist ausgestorben.`,2)}
  for(const n of w.npc)if(n.spaeter&&alter(w,n)>=16){if(JOBS[n.spaeter]){n.job=n.spaeter;n.fest=1;n.skill[n.job]=Math.max(n.skill[n.job]||0,.4)}delete n.spaeter}}
 

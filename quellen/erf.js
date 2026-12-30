@@ -63,7 +63,7 @@ const techFrei=(w,n,i)=>{const t=TECH[i];return t.job===n.job&&!w.tech[i].lebt&&
 const ideeMoeglich=(w,n)=>!!n.job&&(TECH.some((t,i)=>techFrei(w,n,i))||w.genN<3&&w.ideen.some(e=>e.j===n.job));
 const ideeVon=(w,n)=>n.idee?n.idee.e?w.ideen.find(e=>e.id===n.idee.e):TECH[n.idee.i]:null;
 const ideeName=(w,n)=>(ideeVon(w,n)||{n:'etwas Neues'}).n;
-function erfinde(w,n,e){w.ideen.splice(w.ideen.indexOf(e),1);e.erst=w.t;e.wer=n.name;e.lebt=1;delete e.fo;delete e.fehlt;e.gen=gen(w);w.erf.push(e);w.erfNamen.push(falten(e.n));if(w.erfNamen.length>500)w.erfNamen.shift();(n.kn??=[]).push(e.id);n.erf++;n.need.sinn=1;merke(w,n,'Erfand: '+e.n,1);fx(n,'idee');w.genN++;w.stat.erf=(w.stat.erf||0)+1;
+function erfinde(w,n,e){w.ideen.splice(w.ideen.indexOf(e),1);e.erst=w.t;e.wer=n.name;e.werId=n.id;e.lebt=1;delete e.fo;delete e.fehlt;e.gen=gen(w);w.erf.push(e);w.erfNamen.push(falten(e.n));if(w.erfNamen.length>500)w.erfNamen.shift();(n.kn??=[]).push(e.id);n.erf++;n.need.sinn=1;merke(w,n,'Erfand: '+e.n,1);fx(n,'idee');w.genN++;w.stat.erf=(w.stat.erf||0)+1;
  for(const m of w.npc)if(m.idee&&m.idee.e===e.id)m.idee=null;
  chronik(w,`Erfindung! ${n.name}, ${beruf(n,w)}, entwickelt: ${e.n}. ${erfWirkung(e)}`,3,[n]);
  const alt=w.erf.filter(x=>x.lebt&&x.b===e.b);if(alt.length>4){const a=alt[0];a.lebt=0;a.alt=1;chronik(w,`${a.n} gilt als überholt, seit es ${e.n} gibt.`,2)}
