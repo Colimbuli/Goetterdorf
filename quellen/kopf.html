@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Götterdorf</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="Götterdorf ist ein Sandbox-Götterspiel im Stil alter Handheld-Rollenspiele: ein wachsendes Pixeldorf in einem Tal mit Wald, Steinbruch, Erzberg und Weiden. Bis zu 120 Bewohner entscheiden selbst, bauen, erfinden, stehlen und stimmen über Gesetze ab. Man liest ihre Gedanken und greift mit Regen, Segen, Einfall, Traum oder Seuche ein. Im Schöpfermodus lassen sich Personen, Gebäude und Gesetze ändern, eigene Ziele zeigen sichtbare Folgen. Dorfsimulation, god game, village simulator.">
+<meta name="claude:search" content="Götterdorf ist ein Sandbox-Götterspiel im Stil alter Handheld-Rollenspiele: ein wachsendes Pixeldorf in einem Tal mit Wald, Steinbruch, Erzberg und Weiden. Hunderte Bewohner entscheiden selbst, bauen, erfinden, stehlen und stimmen über Gesetze ab. Man liest ihre Gedanken und greift mit Regen, Segen, Einfall, Traum oder Seuche ein. Im Schöpfermodus lassen sich Personen, Gebäude und Gesetze ändern, eigene Ziele zeigen sichtbare Folgen. Dorfsimulation, god game, village simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +23,7 @@ h1,h2,h3{font-family:var(--pix);line-height:1.1;margin:0}p{margin:0}
 #tempo{display:flex;background:var(--rand);border-radius:8px;overflow:hidden}
 #tempo button{color:#e4e2ee;padding:0 9px;font-size:15px}#tempo button[aria-pressed=true]{background:var(--rot);color:#fff}
 @media(min-width:560px){#kopf h1{display:block;font-size:30px}}
+#mini{position:absolute;left:16px;top:14px;width:184px;height:160px;border:2px solid var(--ink);border-radius:8px;image-rendering:pixelated;touch-action:none;cursor:pointer}#mini[hidden]{display:none}
 </style>
 <header id="kopf"><h1>Götterdorf</h1><div id="datum" aria-live="off"></div><button id="standknopf" class="knopf">Spielstände</button>
 <div id="tempo" role="group" aria-label="Tempo"><button data-v="0">Pause</button><button data-v="4.5">Schritt</button><button data-v="57.6">Normal</button><button data-v="576">Raffer</button></div></header>
@@ -36,7 +37,7 @@ h1,h2,h3{font-family:var(--pix);line-height:1.1;margin:0}p{margin:0}
 #box div button:hover{background:var(--ink);color:#fff}
 </style>
 <section id="schirm" aria-label="Dorfkarte"><canvas id="bild" tabindex="0" aria-label="Karte des Dorfes. Tippe auf Menschen oder Gebäude."></canvas>
-<div id="zoom"><button id="zp" aria-label="Näher heran">+</button><button id="zm" aria-label="Weiter weg">−</button></div><div id="box" role="status" hidden></div></section>
+<canvas id="mini" width="184" height="160" hidden aria-label="Übersichtskarte. Tippen springt dorthin."></canvas><div id="zoom"><button id="zp" aria-label="Näher heran">+</button><button id="zm" aria-label="Weiter weg">−</button><button id="zk" aria-label="Übersichtskarte" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" style="display:block;margin:auto"><path d="M1 2h3v1h3v-1h3v7h-3v1h-3v-1h-3zM2 3v5h2v-5zM5 4v5h1v-5zM7 3v5h2v-5z" fill-rule="evenodd"/></svg></button></div><div id="box" role="status" hidden></div></section>
 <style>
 #macht{grid-area:m;padding:8px 10px 6px}
 #glaube{display:flex;align-items:center;gap:8px;font:500 15px var(--pix)}#glaube i{flex:1;height:10px;background:#a7a49a;border-radius:5px;overflow:hidden}#glaube b{display:block;height:100%;background:var(--rot);width:0}

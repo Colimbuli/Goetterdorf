@@ -2,6 +2,8 @@
 
 Sandbox-Götterspiel im Stil alter Handheld-Rollenspiele. Jeder Bewohner entscheidet selbst, das Dorf baut, erfindet und gibt sich Gesetze.
 
+Die Karte hat 184 mal 160 Felder und zwei Nachbarorte. Eine feste Obergrenze für die Einwohnerzahl gibt es nicht: Wasser, Nahrung, Holz, Betten und Bauland begrenzen das Wachstum. In Testläufen pendelte sich das Dorf nach 200 bis 260 Jahren bei 1.200 bis 1.600 Menschen ein.
+
 ## Auf Perchance spielen
 
 1. In diesem Repo unter Settings > Pages den Branch `main` und den Ordner `/ (root)` wählen.

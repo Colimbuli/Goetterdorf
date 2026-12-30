@@ -4,8 +4,10 @@ const BEREICH={ernaehrung:{n:'Ernährung',w:['ernte','brot','vieh','lager'],p:['
  glaube:{n:'Glaube',w:['glaube','freude','sicher'],p:['stein','neid','traege']},gesundheit:{n:'Gesundheit',w:['gesund','waerme'],p:['korn','zweifel','holz']},bauen:{n:'Bauen',w:['bau','lager','waerme'],p:['stein','holz','unfall']},zusammenleben:{n:'Zusammenleben',w:['sicher','handel','lernen','kontakt'],p:['neid','traege','zweifel']}};
 const WK={ernte:'mehr Korn',brot:'mehr Brot',holz:'mehr Holz',stein:'mehr Stein',erz:'mehr Erz',vieh:'mehr Vieh, Milch und Wolle',werk:'mehr Werkzeug',bau:'schnelleres Bauen',gesund:'weniger Krankheit',freude:'mehr Freude',kontakt:'mehr Geselligkeit',glaube:'stärkerer Glaube',lernen:'schnelleres Lernen',lager:'größere Lager',handel:'mehr Handel',sicher:'weniger Vergehen',waerme:'wärmere Häuser'};
 const PK={holz:'verbraucht Holz',stein:'verbraucht Stein',erz:'verbraucht Erz',korn:'verbraucht Korn',krank:'macht öfter krank',neid:'weckt Neid',laerm:'macht Lärm',traege:'macht träge',zweifel:'weckt Zweifel am Glauben',unfall:'verursacht Unfälle'};
-const ZEITALTER=[['Handwerk',0,['Doppel','Falt','Weiden','Kerben','Klapp','Rund']],['Mechanik',3,['Hebel','Kurbel','Ketten','Feder','Rollen','Zahnrad']],['Wasser und Wind',6,['Wasser','Wind','Pump','Schleusen','Segel','Turbinen']],['Dampf',10,['Dampf','Kessel','Druck','Kolben','Ventil','Heißluft']],['Funken',15,['Funken','Draht','Magnet','Glüh','Strom','Spulen']],['Denkmaschinen',21,['Rechen','Loch','Signal','Schalt','Takt','Speicher']],['Sternenzeit',28,['Licht','Stern','Schwebe','Kristall','Äther','Traum']]];
-const zeitalter=w=>{let z=ZEITALTER[0];for(const x of ZEITALTER)if(gen(w)>=x[1])z=x;return z};
+const ZEITALTER=[['Handwerk',0,['Doppel','Falt','Weiden','Kerben','Klapp','Rund']],['Mechanik',30,['Hebel','Kurbel','Ketten','Feder','Rollen','Zahnrad']],['Wasser und Wind',60,['Wasser','Wind','Pump','Schleusen','Segel','Turbinen']],['Dampf',100,['Dampf','Kessel','Druck','Kolben','Ventil','Heißluft']],['Funken',160,['Funken','Draht','Magnet','Glüh','Strom','Spulen']],['Denkmaschinen',220,['Rechen','Loch','Signal','Schalt','Takt','Speicher']],['Sternenzeit',300,['Licht','Stern','Schwebe','Kristall','Äther','Traum']]];
+const zeitalter=w=>{let z=ZEITALTER[0];for(const x of ZEITALTER)if(w.t/TPY>=x[1])z=x;return z};
+// Groessere Orte haben mehr Koepfe zum Erfinden
+const genMax=w=>3+Math.min(5,w.npc.length/150|0);
 const gen=w=>w.t/(TPY*GENJ)|0;
 const gross=s=>s[0].toUpperCase()+s.slice(1);
 const erfWirkung=e=>gross(Object.keys(e.w).map(k=>WK[k]).join(', '))+', aber '+Object.keys(e.p).map(k=>PK[k]).join(' und ')+'.';
@@ -50,7 +52,7 @@ BERUFIDEE.hirte[0]=['vieh','waerme'];
 const ERTRAGIDEE={fleisch:[['vieh','lager'],['Lock','Pirsch','Räucher','Fell','Fährten','Köder'],['pfeife','netz','kammer','messer','stand','beutel']],korn:[['ernte'],0,0,'bauer'],brot:[['brot'],['Küchen','Pfannen','Kräuter','Schmor','Würz','Pilz'],['topf','mörser','löffel','pastete','suppe','rost']],holz:[['holz'],0,0,'holz'],stein:[['stein'],0,0,'stein'],erz:[['erz'],0,0,'berg'],werk:[['werk'],0,0,'schmied'],medizin:[['gesund'],0,0,'heiler'],milch:[['vieh'],0,0,'hirte'],wolle:[['waerme'],0,0,'weber'],tuch:[['waerme'],0,0,'weber'],freude:[['freude','kontakt'],0,0,'kuenstler'],glaube:[['glaube'],0,0,'priester'],wissen:[['lernen'],0,0,'lehrer'],taler:[['handel'],0,0,'haendler']};
 function berufIdee(w,j){if(BERUFIDEE[j])return BERUFIDEE[j];const b=berufVon(w,j),e=ERTRAGIDEE[b?b.e:'freude'],v=e[3]?BERUFIDEE[e[3]]:null;return[e[0],e[1]||v[1],e[2]||v[2],[],`Hilft allen, die als ${b?b.m:'Handwerker'} arbeiten`]}
 const bereichVon=wk=>Object.keys(BEREICH).find(b=>BEREICH[b].w[0]===wk[0])||Object.keys(BEREICH).find(b=>BEREICH[b].w.includes(wk[0]))||'arbeit';
-const ausuebende=(w,j)=>w.npc.filter(n=>n.job===j);
+const ausuebende=(w,j)=>leute(w,j);
 // Welcher ausgeuebte Beruf ist dran? Lange ohne Neues, mehrere Leute, passend zur Not im Dorf.
 function naechsterBeruf(w,ohne=[]){const zahl={};for(const n of w.npc)if(n.job&&JOBZ[n.job])zahl[n.job]=(zahl[n.job]||0)+1;const ber=naechsterBereich(w);let b=null,s=-99;
  for(const j in zahl){if(ohne.includes(j))continue;const l=w.erf.filter(e=>e.j===j),z=l.length?Math.max(...l.map(e=>e.erst)):-TPY*30,wk=berufIdee(w,j)[0],v=Math.min(1,(w.t-z)/(TPY*60))+.16*Math.min(4,zahl[j])+(wk.some(k=>BEREICH[ber].w.includes(k))?.45:0)+R(w)*.5-(w.ideen.some(e=>e.j===j)?3:0);if(v>s){s=v;b=j}}return b}
@@ -60,7 +62,7 @@ function erzeugeIdee(w){const j=naechsterBeruf(w);if(!j)return;const[W,V,Kw,G,T]
 // Der Fortschritt haengt an der Idee, nicht am Kopf: Kollegen koennen weitermachen
 const ideeStand=(w,n)=>n.idee?n.idee.e?w.ideen.find(e=>e.id===n.idee.e):w.tech[n.idee.i]:null;
 const techFrei=(w,n,i)=>{const t=TECH[i];return t.job===n.job&&!w.tech[i].lebt&&!(t.vor&&!w.tech[TI[t.vor]].lebt)};
-const ideeMoeglich=(w,n)=>!!n.job&&(TECH.some((t,i)=>techFrei(w,n,i))||w.genN<3&&w.ideen.some(e=>e.j===n.job));
+const ideeMoeglich=(w,n)=>!!n.job&&(TECH.some((t,i)=>techFrei(w,n,i))||w.genN<genMax(w)&&w.ideen.some(e=>e.j===n.job));
 const ideeVon=(w,n)=>n.idee?n.idee.e?w.ideen.find(e=>e.id===n.idee.e):TECH[n.idee.i]:null;
 const ideeName=(w,n)=>(ideeVon(w,n)||{n:'etwas Neues'}).n;
 function erfinde(w,n,e){w.ideen.splice(w.ideen.indexOf(e),1);e.erst=w.t;e.wer=n.name;e.werId=n.id;e.lebt=1;delete e.fo;delete e.fehlt;e.gen=gen(w);w.erf.push(e);w.erfNamen.push(falten(e.n));if(w.erfNamen.length>500)w.erfNamen.shift();(n.kn??=[]).push(e.id);n.erf++;n.need.sinn=1;merke(w,n,'Erfand: '+e.n,1);fx(n,'idee');w.genN++;w.stat.erf=(w.stat.erf||0)+1;
@@ -84,8 +86,9 @@ const LN2={holz:'Holz',stein:'Stein',erz:'Erz',korn:'Korn'};
 
 /* ============ VERGEHEN ============ */
 const TAT={diebstahl:'Diebstahl',pruegelei:'Prügelei',betrug:'Betrug',rache:'Rache',steuer:'Steuerhinterziehung',bestechung:'Bestechung'};
-const furcht=w=>klemm(.08*w.recht.st+.09*w.npc.filter(n=>n.job==='waechter').length+(hat(w,'eigentum')?.15:0)+(hat(w,'strafe_hart')?.22:hat(w,'strafe_mild')?.1:0)+bonus(w,'sicher')*.6,0,.95);
-function erwischt(w){return R(w)<.3+.09*w.npc.filter(n=>n.job==='waechter').length+bonus(w,'sicher')*.3}
+let _fu={t:-1};const furcht=w=>{if(_fu.t!==w.t||_fu.w!==w)_fu={t:w.t,w,v:furcht_(w)};return _fu.v};
+const furcht_=w=>klemm(.08*w.recht.st+.09*leute(w,'waechter').length+(hat(w,'eigentum')?.15:0)+(hat(w,'strafe_hart')?.22:hat(w,'strafe_mild')?.1:0)+bonus(w,'sicher')*.6,0,.95);
+function erwischt(w){return R(w)<.3+.09*leute(w,'waechter').length+bonus(w,'sicher')*.3}
 function tat(w,art,t,o){t.ruf=klemm((t.ruf??.6)-.15);t.taten=(t.taten||0)+1;t.letzte=w.t;w.stat.taten=(w.stat.taten||0)+1;const x={t:w.t,art,wer:t.name,id:t.id,opfer:o?o.name:'',urteil:''};w.taten.push(x);if(w.taten.length>30)w.taten.shift();
  if(o){o.rel[t.id]=t.rel[o.id]=+klemm((o.rel[t.id]||0)-.45,-1,1).toFixed(3);merke(w,o,`${TAT[art]} durch ${t.name}`,-.5)}
  for(let i=0;i<5;i++){const m=wahl(w,w.npc);if(m!==t){m.rel[t.id]=t.rel[m.id]=+klemm((t.rel[m.id]||0)-.08,-1,1).toFixed(3)}}
@@ -94,7 +97,7 @@ function trennung(w,a,b,grund){a.partner=b.partner=null;a.rel[b.id]=b.rel[a.id]=
 function lasterWahl(w,n,add,a,nacht){const g=n.gene;if(a<16||n.krank||n.haft>w.t)return;const f=furcht(w),pause=n.letzte&&w.t-n.letzte<TPY*1.5?.5:0;
  add('stehlen',.42*g.gier+.2*g.neid+(n.taler<3?.22:0)+last_(w,'neid')*.3+(nacht?.08:0)-.3*f-.22*g.fromm-.12*g.fleiss-.12-pause,g.neid>g.gier?'Gönnt anderen den Reichtum nicht':n.taler<3?'Hat nichts mehr':'Will mehr haben','platz');
  if(n.groll&&N(w,n.groll)&&!nacht)add('raechen',.25+.55*g.jaehzorn-.35*f-.25*g.fromm-pause,`Will es ${N(w,n.groll).name} heimzahlen`,null,n.groll);
- if(a>=18&&n.partner&&g.untreu>.5){const m=w.npc.filter(m=>m!==n&&m.id!==n.partner&&alter(w,m)>=18&&!verwandt(n,m)&&(n.ori?m.sex===n.sex:m.sex!==n.sex)&&(m.ori?m.sex===n.sex:m.sex!==n.sex)&&(n.rel[m.id]||0)>.25)[0];if(m)add('heimlich',.75*(g.untreu-.45)+(1-n.need.kontakt)*.2-.2*g.fromm-pause,'Hat ein Geheimnis',null,m.id)}}
+ if(a>=18&&n.partner&&g.untreu>.5){let m=null;for(const i in n.rel)if(n.rel[i]>.25&&+i!==n.partner){const x=w.idx[i];if(x&&x!==n&&alter(w,x)>=18&&(n.ori?x.sex===n.sex:x.sex!==n.sex)&&(x.ori?x.sex===n.sex:x.sex!==n.sex)&&!verwandt(n,x)){m=x;break}}if(m)add('heimlich',.75*(g.untreu-.45)+(1-n.need.kontakt)*.2-.2*g.fromm-pause,'Hat ein Geheimnis',null,m.id)}}
 function lasterTat(w,n,A){const g=n.gene,q=n.need;
  if(A.k==='stehlen'){const l=w.npc.filter(m=>m!==n&&m.home!==n.home&&m.taler>4&&alter(w,m)>=16);if(!l.length)return;const o=[wahl(w,l),wahl(w,l),wahl(w,l)].reduce((a,b)=>b.taler>a.taler?b:a),b=Math.min(o.taler*.35,4+18*g.gier);n.letzte=w.t;o.taler-=b;n.taler+=b;if(erwischt(w)){o.taler+=Math.min(n.taler,b);n.taler=Math.max(0,n.taler-b);tat(w,'diebstahl',n,o)}else{merke(w,n,'Bestahl heimlich '+o.name,.1);merke(w,o,'Wurde bestohlen',-.4);if(R(w)<.4)chronik(w,`${o.name} wurde bestohlen. Niemand weiß, von wem.`,1)}}
  if(A.k==='raechen'){const o=N(w,A.x);n.letzte=w.t;n.groll=0;if(!o)return;const s=Math.min(o.taler,6);o.taler-=s;o.need.freude=klemm(o.need.freude-.2);q.sinn=klemm(q.sinn+.1);fx(n,'wut');if(erwischt(w))tat(w,'rache',n,o);else merke(w,o,'Jemand hat ihm oder ihr geschadet',-.3)}

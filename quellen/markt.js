@@ -12,7 +12,7 @@ const warenName=(w,k)=>WARE[k]?WARE[k][0]:(erfVon(w,k)||{n:'Altes Gerät'}).n;
 const grundpreis=(w,k)=>WARE[k]?WARE[k][1]:6+3*((erfVon(w,k)||{}).d||3);
 const vorratZiel=(w,k)=>Math.max(2,w.npc.length*(WARE[k]?WARE[k][2]:.06));
 const preisVon=(w,k)=>w.markt.p[k]??=grundpreis(w,k);
-const geldmenge=w=>w.npc.reduce((s,n)=>s+n.taler,w.kasse);
+const geldmenge=w=>w.npc.reduce((s,n)=>s+n.taler,w.kasse+Object.values(w.markt.q||{}).reduce((s,e)=>s+e[1],0));
 const erwachsen=(w,n)=>alter(w,n)>=16;
 const habe=(w,n)=>n.hab??=neuerBesitz(w,alter(w,n));
 
@@ -20,15 +20,18 @@ const habe=(w,n)=>n.hab??=neuerBesitz(w,alter(w,n));
 function ein(n,b,art){if(!(b>0))return;n.taler+=b;(n.ein??={})[art]=(n.ein[art]||0)+b}
 function aus(n,b,art){b=Math.min(b,n.taler);if(!(b>0))return 0;n.taler-=b;(n.aus??={})[art]=(n.aus[art]||0)+b;return b}
 function teile_(w,l,b,art){if(!l.length){w.kasse+=b;return}for(const n of l)ein(n,b/l.length,art)}
-function gebuehr(w,b){const g=b*w.markt.geb,hd=w.npc.filter(n=>n.job==='haendler');if(hd.length){teile_(w,hd,g*.35,'Handel');w.kasse+=g*.65}else w.kasse+=g;return b-g}
+function gebuehr(w,b){const g=b*w.markt.geb,hd=leute(w,'haendler');if(hd.length){teile_(w,hd,g*.35,'Handel');w.kasse+=g*.65}else w.kasse+=g;return b-g}
 // Eine Dienstleistung bezahlen, zum Beispiel den Wirt
-function dienst(w,n,b,job){if(n.taler<b)return false;aus(n,b,'Vergnügen');teile_(w,w.npc.filter(m=>m.job===job),gebuehr(w,b),'Verkauf');return true}
+function dienst(w,n,b,job){if(n.taler<b)return false;aus(n,b,'Vergnügen');teile_(w,leute(w,job),gebuehr(w,b),'Verkauf');return true}
 function liefere(w,n,k,m){if(!(m>0))return;w.lager[k]=(w.lager[k]||0)+m;const a=w.markt.an[k]??={};a[n.id]=(a[n.id]||0)+m}
 // Der Erloes geht anteilig an alle, von denen Ware im Lager liegt. 0 steht fuer die Karawane.
-function erloes(w,k,m,b,frei){const M=w.markt,a=M.an[k]||{};let s=0;for(const i in a)s+=a[i];M.vk[k]=(M.vk[k]||0)+m;M.umsatz+=b;if(!frei)b=gebuehr(w,b);
+// In grossen Doerfern wird einmal je Stunde abgerechnet, nicht bei jedem Laib Brot.
+function erloes(w,k,m,b,frei){const M=w.markt;M.vk[k]=(M.vk[k]||0)+m;M.umsatz+=b;if(w.npc.length<250)return teileErloes(w,k,m,b,frei);const e=(M.q??={})[k+(frei?'!':'')]??=[0,0];e[0]+=m;e[1]+=b}
+function abrechnen(w){const q=w.markt.q;if(!q)return;delete w.markt.q;for(const k in q)teileErloes(w,k.replace('!',''),q[k][0],q[k][1],k.endsWith('!'))}
+function teileErloes(w,k,m,b,frei){const M=w.markt,a=M.an[k]||{};let s=0;for(const i in a)s+=a[i];if(!frei)b=gebuehr(w,b);
  const E=erfVon(w,k);if(E){const x=w.idx[E.werId];if(x){ein(x,b*.12,'Erfindung');b*=.88}}
  if(s<=0){w.kasse+=b;return}const f=Math.min(1,m/s);
- for(const i in a){const t=b*a[i]/s;if(i==='0'){M.einfuhr+=t;teile_(w,w.npc.filter(n=>n.job==='haendler').slice(0,9),t*.25,'Handel');if(!w.npc.some(n=>n.job==='haendler'))w.kasse-=t*.25}else if(w.idx[i])ein(w.idx[i],t,'Verkauf');else w.kasse+=t;a[i]*=1-f;if(a[i]<.005)delete a[i]}}
+ for(const i in a){const t=b*a[i]/s;if(i==='0'){M.einfuhr+=t;teile_(w,leute(w,'haendler').slice(0,9),t*.25,'Handel');if(!w.npc.some(n=>n.job==='haendler'))w.kasse-=t*.25}else if(w.idx[i])ein(w.idx[i],t,'Verkauf');else w.kasse+=t;a[i]*=1-f;if(a[i]<.005)delete a[i]}}
 function kaufe(w,n,k,m,art='Einkäufe'){const b=preisVon(w,k)*m;if((w.lager[k]||0)<m||n.taler<b)return false;w.lager[k]-=m;aus(n,b,art);erloes(w,k,m,b);return true}
 // Handwerker kaufen Rohstoffe. Reicht das Geld nicht, bekommt der Lieferant weniger.
 function rohstoff(w,n,k,m){m=Math.min(m,w.lager[k]||0);if(m<=0)return 0;w.lager[k]-=m;const a=w.markt.an[k];if(a&&a[n.id]&&Object.keys(a).length===1){a[n.id]=Math.max(0,a[n.id]-m);return m}erloes(w,k,m,aus(n,Math.min(n.taler*.6,preisVon(w,k)*m),'Rohstoffe'));return m}
@@ -51,8 +54,8 @@ function wunschVon(w,n){const h=habe(w,n),g=n.gene,L=w.lager,rest=n.taler-3-14*s
  const nehme=(k,v,why)=>{if((L[k]||0)<1)return;const p=preisVon(w,k);if(p>rest)return;v*=klemm(1.25-p/(rest*1.4),.15,1);if(v>s){s=v;b={k,v,why}}};
  nehme('tuch',(1-h.kl)**1.4*1.1,'Die Kleidung ist verschlissen');if(n.job)nehme('werk',(1-h.wz)**1.4*1.15,'Das Werkzeug taugt nichts mehr');nehme('moebel',(1-h.mb)**1.5*.6,'Das Haus ist kahl');
  nehme('kaese',.16+.2*(1-n.need.freude),'Hat Lust auf etwas Gutes');nehme('gewuerz',.1+.25*g.neugier+Math.min(.2,n.taler/500),'Will etwas Fremdes schmecken');
- let nb=0,fr=null;for(const i in n.rel){const m=w.idx[i];if(m&&m.hab&&m.hab.sm>nb){nb=m.hab.sm;fr=m}}nehme('schmuck',.05+Math.min(.75,n.taler/280)+(nb>h.sm?.35*g.neid:0)+.12*g.gier-.05*Math.min(8,h.sm),nb>h.sm&&g.neid>.5?`Neidet ${fr.name} den Schmuck`:'Will zeigen, was möglich ist');
- for(const e of w.erf)if(e.lebt&&kaufbar(e)&&!h.er.includes(e.id)){const l=Object.keys(n.rel).map(i=>w.idx[i]).filter(m=>m&&m.hab&&m.hab.er.includes(e.id));nehme('e'+e.id,.22+.3*g.neugier+(l.length?.4*g.neid:0),l.length&&g.neid>g.neugier?`Will auch haben, was ${l[0].name} hat`:`Ist neugierig auf ${e.n}`)}
+ let nb=0,fr=null;const bek=[];for(const i in n.rel){const m=w.idx[i];if(m&&m.hab){bek.push(m);if(m.hab.sm>nb){nb=m.hab.sm;fr=m}}}nehme('schmuck',.05+Math.min(.75,n.taler/280)+(nb>h.sm?.35*g.neid:0)+.12*g.gier-.05*Math.min(8,h.sm),nb>h.sm&&g.neid>.5?`Neidet ${fr.name} den Schmuck`:'Will zeigen, was möglich ist');
+ for(const e of w.erf)if(e.lebt&&kaufbar(e)&&!h.er.includes(e.id)){if((L['e'+e.id]||0)<1)continue;const l=bek.filter(m=>m.hab.er.includes(e.id));nehme('e'+e.id,.22+.3*g.neugier+(l.length?.4*g.neid:0),l.length&&g.neid>g.neugier?`Will auch haben, was ${l[0].name} hat`:`Ist neugierig auf ${e.n}`)}
  return b}
 function einkaufen(w,n){const h=habe(w,n),q=n.need;for(let i=0;i<3;i++){const b=wunschVon(w,n);if(!b||!kaufe(w,n,b.k,1))return i;const k=b.k;fx(n,'muenze');
   if(k==='tuch'){h.kl=1;q.freude=klemm(q.freude+.1)}else if(k==='werk')h.wz=1;else if(k==='moebel'){h.mb=klemm(h.mb+.6);q.freude=klemm(q.freude+.15)}else if(k==='kaese')q.freude=klemm(q.freude+.12);else if(k==='gewuerz')q.freude=klemm(q.freude+.2);
@@ -69,13 +72,15 @@ function nebenher(w,n,erz){const L=w.lager,j=n.job,p=w.npc.length;
  const e=w.erf.filter(e=>e.lebt&&e.j===j&&kaufbar(e)&&(L['e'+e.id]||0)<vorratZiel(w,'e'+e.id));if(e.length&&L.holz>20){const x=wahl(w,e);rohstoff(w,n,'holz',.3*erz);liefere(w,n,'e'+x.id,.09*erz)}}
 
 /* ---------- Karawane: eine je Jahreszeit ---------- */
-const KAR_AN=9*TPH, KAR_AB=17*TPH, KARWEG=1.5*TPH;
-function karawane(w){const M=w.markt,L=w.lager,p=w.npc.length,hd=w.npc.filter(n=>n.job==='haendler');M.kar=null;if(R(w)<.07){M.kar={t:w.t,weg:1,ex:[],im:[]};chronik(w,'Die Karawane bleibt aus.',1);return}
- const K=M.kar={t:w.t,ex:[],im:[]},essbar=L.brot+L.korn;
+const KAR_AN=3*TPH, KAR_AB=17*TPH, KARWEG=5*TPH;
+// Bricht nachts im Nachbarort auf und ist am Vormittag da
+function karawaneLos(w){w.markt.kar={t:w.t,von:(w.t/TPD|0)%w.orte.length,ex:[],im:[]};if(R(w)<.07){w.markt.kar.weg=1;chronik(w,`Die Karawane aus ${w.orte[w.markt.kar.von].n} bleibt aus.`,1)}}
+function karawane(w){const M=w.markt,L=w.lager,p=w.npc.length,hd=leute(w,'haendler');if(!M.kar||w.t-M.kar.t>=TPD)karawaneLos(w);if(M.kar.weg)return;
+ const K=M.kar,ort=w.orte[K.von]||w.orte[0],essbar=L.brot+L.korn;
  const bringe=(k,f)=>{const m=(vorratZiel(w,k)-(L[k]||0))*f;if(m<.5)return;L[k]=(L[k]||0)+m;const a=M.an[k]??={};a[0]=(a[0]||0)+m;K.im.push([k,Math.round(m)])};
- bringe('salz',.8);bringe('gewuerz',.8);if(w.npc.some(n=>n.taler>90))bringe('schmuck',.5);if(L.tuch<vorratZiel(w,'tuch')*.5)bringe('tuch',.6);if(L.werk<vorratZiel(w,'werk')*.35)bringe('werk',.4);if(L.medizin<vorratZiel(w,'medizin')*.3)bringe('medizin',.4);if(essbar<p*2.5)bringe('korn',.35);
+ bringe('salz',.8);bringe('gewuerz',.8);if(w.npc.some(n=>n.taler>90))bringe('schmuck',.5);if(L.tuch<vorratZiel(w,'tuch')*.5)bringe('tuch',.6);if(L.werk<vorratZiel(w,'werk')*.35)bringe('werk',.4);if(L.medizin<vorratZiel(w,'medizin')*.3)bringe('medizin',.4);if(essbar<p*2.5)bringe('korn',.35);if(L.erz<p*.02&&w.offen.berg)bringe('erz',.4);if(L.wolle<p*.02&&alle('weberei').length)bringe('wolle',.4);if(L.holz<p*.8)bringe('holz',.6);if(L.stein<p*.15&&w.offen.bruch)bringe('stein',.4);
  let topf=Math.max(p*.4,Math.min(p*5,p*72-geldmenge(w)));const l=warenVon(w).filter(k=>!FERN.includes(k)&&k!=='brot'&&k!=='milch').map(k=>[k,(L[k]||0)-vorratZiel(w,k)*(k==='korn'?1:1.1)]).filter(x=>x[1]>.5&&(x[0]!=='korn'||essbar>p*7)).sort((a,b)=>b[1]*grundpreis(w,b[0])-a[1]*grundpreis(w,a[0]));
- for(const[k,u]of l){if(topf<1)break;const pr=grundpreis(w,k)*(hd.length?.8:.6)*(1+bonus(w,'handel')*.3),m=Math.min(u*.55,topf/pr,k==='korn'?1e9:topf*.45/pr),b=m*pr;if(m<.3)continue;topf-=b;L[k]-=m;M.ausfuhr+=b;const zoll=hat(w,'zoll')?b*.12:0,sp=hd.length?(b-zoll)*.2:0;w.kasse+=zoll;if(sp)teile_(w,hd,sp,'Handel');erloes(w,k,m,b-zoll-sp,1);K.ex.push([k,Math.round(m*10)/10,Math.round(b)])}
+ for(const[k,u]of l){if(topf<1)break;const pr=grundpreis(w,k)*(ort.will.includes(k)?1.35:1)*(hd.length?.8:.6)*(1+bonus(w,'handel')*.3),m=Math.min(u*.55,topf/pr,k==='korn'?1e9:topf*.45/pr),b=m*pr;if(m<.3)continue;topf-=b;L[k]-=m;M.ausfuhr+=b;const zoll=hat(w,'zoll')?b*.12:0,sp=hd.length?(b-zoll)*.2:0;w.kasse+=zoll;if(sp)teile_(w,hd,sp,'Handel');erloes(w,k,m,b-zoll-sp,1);K.ex.push([k,Math.round(m*10)/10,Math.round(b)])}
  if(K.ex.length&&!M.erste){M.erste=1;chronik(w,'Die erste Karawane erreicht das Dorf und kauft Überschüsse.',3)}}
 
 /* ---------- Jeden Tag: Preise, Verschleiss, Buecher ---------- */
@@ -93,7 +98,7 @@ function tagMarkt(w){const M=w.markt,L=w.lager,p=w.npc.length,s=saison(w),d=w.t/
 const rund_=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,Math.round(v*10)/10]).filter(e=>e[1]));
 function heizkosten(w,m){const l=w.npc.filter(n=>erwachsen(w,n)&&n.taler>1);if(!l.length||m<=0)return;const je=preisVon(w,'holz')*m/l.length;let b=0;for(const n of l)b+=aus(n,Math.min(je,n.taler*.3),'Heizen');erloes(w,'holz',m,b)}
 const heil=x=>x&&typeof x==='object'&&!Array.isArray(x);
-function hebeMarkt(d){const zahlen=o=>heil(o)&&Object.values(o).every(Number.isFinite);let M=d.markt;for(const k in LAGERNEU)if(!Number.isFinite(d.lager[k]))d.lager[k]=0;
+function hebeMarkt(d){const zahlen=o=>heil(o)&&Object.values(o).every(Number.isFinite);let M=d.markt;if(M&&M.q&&!(heil(M.q)&&Object.keys(M.q).every(k=>/^\w+!?$/.test(k)&&Array.isArray(M.q[k])&&M.q[k].length===2&&M.q[k].every(Number.isFinite))))delete M.q;for(const k in LAGERNEU)if(!Number.isFinite(d.lager[k]))d.lager[k]=0;
  if(!heil(M)||!zahlen(M.p)||!heil(M.an)||!Object.values(M.an).every(zahlen)||!heil(M.hist)||!Object.values(M.hist).every(h=>Array.isArray(h)&&h.every(Number.isFinite))||!zahlen(M.vk)||!zahlen(M.vkL))M=d.markt={};
  const f=neuerMarkt();for(const k in f)if(M[k]===undefined||typeof f[k]==='number'&&!Number.isFinite(M[k]))M[k]=f[k];
  if(M.kar&&!(Array.isArray(M.kar.ex)&&Array.isArray(M.kar.im)&&Number.isFinite(M.kar.t)))M.kar=null;if(!zahlen(M.verd))M.verd={};
